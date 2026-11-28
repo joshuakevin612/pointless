@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a lecture · Pointless</title>
+<meta name="description" content="Pointless lets a sighted helper explain what a lecturer points at, so blind and low-vision students can follow a recorded lecture by ear.">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+</head>
+<body>
+<a class="skip-link" href="#view-title">Skip to main content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+  <div class="brand-row">
+    <a class="logo" href="#load" aria-label="Pointless, go to start">
+      <svg class="logo-mark" viewBox="208 236 608 360" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13"/></g><circle cx="512" cy="415" r="30" fill="currentColor"/></svg>
+      <span class="wordmark">Pointless</span>
+    </a>
+    <p class="tagline">Every <span class="hl">“this”</span> gets a name.</p>
+  </div>
+  <nav aria-label="Steps">
+    <ol class="steps">
+      <li><a href="#load" data-route="load"><span class="step-n">1</span> Add a lecture</a></li>
+      <li><a href="#repair" data-route="repair"><span class="step-n">2</span> Explain <span class="step-who">(for the helper)</span></a></li>
+      <li><a href="#learn" data-route="learn"><span class="step-n">3</span> Listen <span class="step-who">(for the student)</span></a></li>
+      <li><a href="#practice" data-route="practice"><span class="step-n">4</span> Practice <span class="step-who">(sample lecture)</span></a></li>
+      <li><a href="#export" data-route="export"><span class="step-n">5</span> Save and share</a></li>
+    </ol>
+  </nav>
+  <p id="project-status" class="project-status">No lecture loaded.</p>
+  </div>
+</header>
+
+<main id="main" class="layout">
+  <h1 id="view-title" tabindex="-1">Add a lecture</h1>
+  <!-- What this page is for and who it is for. Filled from the routes table in js/main.js. -->
+  <div id="page-intro" class="page-intro"></div>
+
+  <!-- Shared player: stays in place so a YouTube iframe is never reloaded when switching views. -->
+  <section id="stage" class="stage" aria-labelledby="stage-heading" hidden>
+    <h2 id="stage-heading" class="visually-hidden">Lecture player</h2>
+    <div id="media" class="media"></div>
+    <div id="caption-box" class="caption-box">
+      <p class="caption-label" id="caption-label">Subtitle</p>
+      <p id="caption" class="caption" aria-labelledby="caption-label"></p>
+    </div>
+  </section>
+
+  <!-- ===================== 1. LOAD ===================== -->
+  <section id="view-load" class="view" data-view="load" aria-labelledby="view-title">
+    <div class="card">
+      <h2>Try the sample lecture</h2>
+      <p>A 79-second worked example: solving 3x + 5 = 20 at a whiteboard. The lecturer says things like “take this, and move it over there”.</p>
+      <p class="button-row">
+        <button type="button" id="open-sample-filled" class="button-primary">Listen to the sample, already explained</button>
+        <button type="button" id="open-sample-blank">Be the helper: explain it yourself</button>
+      </p>
+      <p id="sample-video-note" class="hint"></p>
+    </div>
+
+    <div id="current-project" class="card" hidden>
+      <h2>Current lecture</h2>
+      <p id="current-summary"></p>
+      <div id="reselect-video" hidden>
+        <p id="reselect-msg"></p>
+        <label for="reselect-input">Choose the video file again</label>
+        <input id="reselect-input" type="file" accept="video/*">
+      </div>
+      <p class="button-row">
+        <a class="button" href="#repair">Next: explain the unclear moments</a>
+        <a class="button" href="#learn">Listen to it</a>
+        <button type="button" id="start-over" class="button-quiet">Close this lecture</button>
+      </p>
+    </div>
+
+    <form id="load-form" class="card drop-zone" novalidate>
+      <h2>Use your own lecture</h2>
+      <p class="hint">Your files stay in this browser. Nothing is uploaded. You can also drop a video and a subtitle file onto this box.</p>
+
+      <fieldset>
+        <legend>Video</legend>
+        <div class="radio"><input type="radio" name="vsrc" id="vsrc-file" value="file" checked><label for="vsrc-file">Video file on this device</label></div>
+        <div class="radio"><input type="radio" name="vsrc" id="vsrc-yt" value="youtube"><label for="vsrc-yt">YouTube link</label></div>
+        <div class="radio"><input type="radio" name="vsrc" id="vsrc-none" value="none"><label for="vsrc-none">No video — just use the subtitle file</label></div>
+
+        <div class="field" id="field-video">
+          <label for="video-input">Video file (MP4 or WebM)</label>
+          <input id="video-input" type="file" accept="video/*">
+        </div>
+        <div class="field" id="field-yt" hidden>
+          <label for="yt-input">YouTube link</label>
+          <input id="yt-input" type="url" inputmode="url" autocomplete="off" aria-describedby="yt-hint" placeholder="https://www.youtube.com/watch?v=…">
+          <p id="yt-hint" class="hint">The video plays from YouTube, so YouTube receives the video id. Some owners block embedding. You still need a subtitle file: this app can’t read YouTube’s own subtitles.</p>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="subs-input">Subtitle file (.srt or .vtt) <span class="req">required</span></label>
+        <input id="subs-input" type="file" accept=".srt,.vtt,text/vtt" aria-describedby="subs-hint">
+        <p id="subs-hint" class="hint">This is the file of words spoken in the video, with their times. Its name usually ends in .srt or .vtt. YouTube Studio, Zoom and Panopto can download one for your recording. Pointless reads it to find the unclear moments. It can’t make subtitles itself yet.</p>
+      </div>
+      <div class="field">
+        <label for="title-input">Lecture title (optional)</label>
+        <input id="title-input" type="text" autocomplete="off">
+      </div>
+      <p id="load-error" class="error" hidden></p>
+      <p class="button-row"><button type="submit" class="button-primary">Add lecture and find unclear moments</button></p>
+    </form>
+
+    <div class="card">
+      <h2>Open a saved project file</h2>
+      <p class="hint">A project file (.json) holds the subtitles and explanations, not the video. You get one from step 5, Save and share.</p>
+      <label for="import-input">Project file</label>
+      <input id="import-input" type="file" accept=".json,application/json">
+    </div>
+  </section>
+
+  <!-- ===================== 2. REPAIR ===================== -->
+  <section id="view-repair" class="view" data-view="repair" aria-labelledby="view-title" hidden>
+    <div class="needs-project" hidden><p>There is no lecture yet. <a href="#load">Add a lecture</a> first.</p></div>
+    <div class="has-project">
+      <p id="repair-progress" class="progress"></p>
+
+      <div class="card" id="flag-card">
+        <h2 id="flag-heading">Unclear moment</h2>
+        <div id="flag-context" class="flag-context"></div>
+        <p id="flag-why" class="hint"></p>
+        <p id="flag-status"></p>
+
+        <div class="button-row" role="group" aria-label="Look at the video">
+          <button type="button" id="frame-show">Show the frame</button>
+          <button type="button" id="frame-back">Back 1 s</button>
+          <button type="button" id="frame-fwd">Forward 1 s</button>
+          <button type="button" id="frame-play-line">Play this line</button>
+        </div>
+
+        <div class="field">
+          <label for="clar-text" id="clar-label">What was meant?</label>
+          <textarea id="clar-text" rows="3" aria-describedby="clar-hint"></textarea>
+          <p id="clar-hint" class="hint">Name the thing, not the gesture: "the plus 5", "to the right side". Ctrl+Enter saves and goes to the next unclear moment.</p>
+        </div>
+        <div class="button-row">
+          <button type="button" id="clar-save" class="button-primary">Save and next</button>
+          <button type="button" id="clar-dismiss">Not pointing at anything: skip</button>
+          <button type="button" id="flag-remove" hidden>Remove this unclear moment</button>
+        </div>
+        <div class="button-row" role="group" aria-label="Move between unclear moments">
+          <button type="button" id="flag-prev">Previous moment</button>
+          <button type="button" id="flag-next">Next moment</button>
+          <button type="button" id="flag-next-pending">Next one still to do</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>All unclear moments</h2>
+        <ol id="flag-list" class="flag-list"></ol>
+      </div>
+
+      <div class="card">
+        <h2>Add an unclear moment the app missed</h2>
+        <p class="hint">For words like “it” that the app doesn’t pick up. Your explanation is read out at the end of the line.</p>
+        <label for="manual-line">Which line</label>
+        <select id="manual-line"></select>
+        <p class="button-row"><button type="button" id="manual-add">Add an unclear moment to this line</button></p>
+      </div>
+
+      <div class="card">
+        <h2>Start again</h2>
+        <p class="button-row"><button type="button" id="clear-all" class="button-quiet">Clear all explanations</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 3. LEARN ===================== -->
+  <section id="view-learn" class="view" data-view="learn" aria-labelledby="view-title" hidden>
+    <div class="needs-project" hidden><p>There is no lecture yet. <a href="#load">Add a lecture</a> first.</p></div>
+    <div class="has-project">
+      <fieldset class="card">
+        <legend>Playback</legend>
+        <div class="radio"><input type="radio" name="mode" id="mode-repaired" value="repaired" checked><label for="mode-repaired">With explanations: pause and explain each unclear moment</label></div>
+        <div class="radio"><input type="radio" name="mode" id="mode-original" value="original"><label for="mode-original">Original: as recorded, no pauses</label></div>
+      </fieldset>
+
+      <div class="card">
+        <div class="button-row" role="group" aria-label="Playback controls">
+          <button type="button" id="play" class="button-primary">Play</button>
+          <button type="button" id="back5">Back 5 s</button>
+          <button type="button" id="fwd5">Forward 5 s</button>
+          <button type="button" id="restart">Restart</button>
+          <button type="button" id="repeat">Repeat last explanation</button>
+        </div>
+        <p id="time" class="time">0:00 of 0:00</p>
+        <p id="heard" class="progress"></p>
+      </div>
+
+      <div id="clar-panel" class="card clar-panel" hidden>
+        <h2>Explanation</h2>
+        <p id="clar-panel-text" class="clar-panel-text" tabindex="-1"></p>
+        <p id="clar-panel-state" class="hint"></p>
+        <div class="button-row">
+          <button type="button" id="resume" class="button-primary">Resume lecture</button>
+          <button type="button" id="repeat-panel">Repeat</button>
+        </div>
+      </div>
+
+      <fieldset class="card" id="delivery-set">
+        <legend>How you get the explanations</legend>
+        <div class="radio"><input type="radio" name="delivery" id="dl-speech" value="speech"><label for="dl-speech">Browser speech: the lecture pauses, a voice reads the explanation, then the lecture carries on</label></div>
+        <div class="radio"><input type="radio" name="delivery" id="dl-sr" value="screenreader"><label for="dl-sr">Screen reader: the lecture pauses and your screen reader reads the explanation. Press Resume when ready</label></div>
+        <div class="radio"><input type="radio" name="delivery" id="dl-text" value="text"><label for="dl-text">Text only: the lecture pauses and shows the explanation until you press Resume</label></div>
+      </fieldset>
+
+      <details class="card" id="settings">
+        <summary>More settings</summary>
+        <div class="field checkbox"><input type="checkbox" id="auto-resume"><label for="auto-resume">After browser speech, carry on playing automatically</label></div>
+        <div class="field">
+          <label for="rate">Speech rate</label>
+          <select id="rate">
+            <option value="0.75">Slow (0.75)</option><option value="1">Normal (1)</option>
+            <option value="1.25">Fast (1.25)</option><option value="1.5">Faster (1.5)</option><option value="2">Fastest (2)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="voice">Voice</label>
+          <select id="voice"><option value="">Default voice</option></select>
+        </div>
+        <div class="field">
+          <label for="caption-size">Subtitle size</label>
+          <select id="caption-size"><option value="normal">Normal</option><option value="large">Large</option><option value="huge">Very large</option></select>
+        </div>
+        <div class="field">
+          <label for="theme">Colours</label>
+          <select id="theme"><option value="light">White (default)</option><option value="dark">Black</option><option value="system">Follow my device</option></select>
+        </div>
+      </details>
+
+      <div class="card">
+        <h2>Keyboard shortcuts</h2>
+        <p class="hint">Work when focus is not in a text box. With a screen reader in browse mode, switch to focus mode first, or use the buttons.</p>
+        <dl class="shortcuts">
+          <div><dt><kbd>K</kbd></dt><dd>Play or pause, or resume after an explanation</dd></div>
+          <div><dt><kbd>J</kbd> / <kbd>L</kbd></dt><dd>Back or forward 5 seconds</dd></div>
+          <div><dt><kbd>R</kbd></dt><dd>Repeat the last explanation</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 4. PRACTICE ===================== -->
+  <section id="view-practice" class="view" data-view="practice" aria-labelledby="view-title" hidden>
+    <div id="practice-list"></div>
+  </section>
+
+  <!-- ===================== 5. EXPORT ===================== -->
+  <section id="view-export" class="view" data-view="export" aria-labelledby="view-title" hidden>
+    <div class="needs-project" hidden><p>There is no lecture yet. <a href="#load">Add a lecture</a> first.</p></div>
+    <div class="has-project">
+      <div class="card">
+        <h2>Download</h2>
+        <p id="export-summary"></p>
+        <ul class="download-list">
+          <li><button type="button" id="dl-transcript">Transcript with explanations (.txt)</button> <span class="hint">Plain text, one line per subtitle, explanations in [brackets].</span></li>
+          <li><button type="button" id="dl-vtt">Subtitles with explanations (.vtt)</button> <span class="hint">Use with the video in any player that supports subtitles.</span></li>
+          <li><button type="button" id="dl-project">Project file (.json)</button> <span class="hint">Keep working later, or send it to the student. Open it again on the Add a lecture page. No video inside.</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Preview of the transcript with explanations</h2>
+        <ol id="transcript-preview" class="transcript"></ol>
+      </div>
+      <div class="card">
+        <h2>Where your work is saved</h2>
+        <p>Your work saves automatically in this browser on this device. Clearing browser data deletes it, so download the project file to keep a copy.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>Pointless runs entirely in your browser. No account, no uploads.</p>
+    <p><a href="index.html">About Pointless</a> · <a href="brand.html">Brand and accessibility guide</a> · <a href="README.md">How it works, credits and limits</a></p>
+  </div>
+</footer>
+
+<div id="live-polite" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+<div id="live-assertive" class="visually-hidden" aria-live="assertive" aria-atomic="true"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "note": "Example clarifications for the sample lecture, written by a sighted helper watching the board. Keys are flag ids from the detector (cue id : character offset).",
+  "manualFlags": [
+    { "id": "c8:m1", "cueId": "c8" }
+  ],
+  "clar": {
+    "c1:18": { "status": "dismissed", "text": "" },
+    "c2:54": { "status": "clarified", "text": "the left side of the equals sign, where 3x + 5 is" },
+    "c3:12": { "status": "clarified", "text": "the plus 5" },
+    "c3:30": { "status": "clarified", "text": "to the right side, after the 20" },
+    "c4:43": { "status": "clarified", "text": "the plus 5, now written as minus 5 after the 20" },
+    "c5:25": { "status": "clarified", "text": "on the left" },
+    "c5:53": { "status": "clarified", "text": "on the right" },
+    "c6:33": { "status": "clarified", "text": "the right side" },
+    "c7:4": { "status": "clarified", "text": "the 3 in front of x" },
+    "c8:8": { "status": "clarified", "text": "multiplying by 3" },
+    "c8:m1": { "status": "clarified", "text": "\"it\" means 3, so 3x divided by 3, and 15 divided by 3" },
+    "c9:3": { "status": "clarified", "text": "a 3, written as a fraction bar" },
+    "c9:19": { "status": "clarified", "text": "under the 3x on the left" },
+    "c9:35": { "status": "clarified", "text": "under the 15 on the right" },
+    "c10:0": { "status": "clarified", "text": "the 3 on top and the 3 underneath, on the left" },
+    "c12:34": { "status": "clarified", "text": "3 times 5, plus 5, written under the original equation" }
+  }
+}

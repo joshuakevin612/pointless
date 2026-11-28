@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="208 236 608 360" role="img" aria-label="Pointless">
+  <g fill="none" stroke="#0B192C" stroke-linecap="round">
+    <path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/>
+    <path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13"/>
+  </g>
+  <circle cx="512" cy="415" r="30" fill="#0B192C"/>
+</svg>

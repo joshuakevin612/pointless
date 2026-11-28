@@ -1,0 +1,55 @@
+1
+00:00:00,500 --> 00:00:05,000
+Okay, let's solve this: three x plus five equals twenty.
+
+2
+00:00:05,000 --> 00:00:10,500
+We want x on its own, so everything else has to leave this side.
+
+3
+00:00:10,500 --> 00:00:16,000
+First, take this, and move it over there.
+
+4
+00:00:16,000 --> 00:00:21,500
+When it crosses the equals sign, it flips. That becomes minus five.
+
+5
+00:00:21,500 --> 00:00:27,000
+So now we've got three x here, and twenty minus five there.
+
+6
+00:00:27,000 --> 00:00:32,000
+Twenty minus five is fifteen, so this is fifteen.
+
+7
+00:00:32,000 --> 00:00:38,000
+Now this guy is stuck to the x by multiplication.
+
+8
+00:00:38,000 --> 00:00:43,500
+To undo that, we divide both sides by it.
+
+9
+00:00:43,500 --> 00:00:49,500
+So this goes under here, and under there too.
+
+10
+00:00:49,500 --> 00:00:55,500
+These cancel out, and fifteen divided by three is five.
+
+11
+00:00:55,500 --> 00:01:01,000
+So x equals five. There is one more thing to do.
+
+12
+00:01:01,000 --> 00:01:07,000
+Check it: put five in place of x, like this.
+
+13
+00:01:07,000 --> 00:01:13,000
+Three fives are fifteen, plus five is twenty. That's what we wanted.
+
+14
+00:01:13,000 --> 00:01:19,000
+Notice that the answer works, so x equals five is correct.

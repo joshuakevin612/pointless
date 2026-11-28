@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand guide · Pointless</title>
+<meta name="description" content="The Pointless brand: logo, colour, type, voice and accessible components.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@200..800&display=swap">
+<style>
+  :root { --black: #000; --white: #fff; --grey: #a3a3a3; --line: #2a2a2a; --error: #ff9a8f; --ok: #7edda4;
+    --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { font-size: 112.5%; }
+  body { margin: 0; background: var(--black); color: var(--white); font-family: var(--font); line-height: 1.6; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+  a { color: var(--white); text-underline-offset: 0.2em; }
+  :focus-visible { outline: 0.19rem solid var(--white); outline-offset: 0.25rem; border-radius: 0.2rem; }
+  h1, h2, h3, p { margin: 0; }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: 1rem; top: -10rem; background: var(--white); color: var(--black); padding: .6rem 1rem; font-weight: 700; text-decoration: none; }
+  .skip:focus { top: 1rem; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 clamp(1rem, 5vw, 3rem); }
+  .top .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1rem; padding-top: 1rem; padding-bottom: 1rem; }
+  .top { border-bottom: .0625rem solid var(--line); }
+  .home { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; text-decoration: none; }
+  .home svg { width: 2.6rem; height: auto; }
+
+  main { display: grid; gap: clamp(4rem, 10vh, 7rem); padding: clamp(3rem, 10vh, 6rem) 0; }
+  section { display: grid; gap: 1.6rem; }
+  h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); font-weight: 300; letter-spacing: -.035em; line-height: 1.05; }
+  h3 { font-size: 1.2rem; font-weight: 600; }
+  .lead { color: var(--grey); font-size: 1.1rem; max-width: 40rem; }
+  .grid { display: grid; gap: 1px; background: var(--line); border: .0625rem solid var(--line); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .cell { background: var(--black); padding: 1.3rem; display: grid; gap: .5rem; align-content: start; }
+  .cell p { color: var(--grey); }
+  .cell.wide { grid-column: 1 / -1; }
+  .comp-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+
+  /* cover */
+  .cover { justify-items: center; text-align: center; gap: 2rem; padding: clamp(2rem, 8vh, 5rem) 0; }
+  .cover svg { width: clamp(14rem, 40vw, 24rem); height: auto; }
+  .cover h1 { font-size: clamp(3rem, 10vw, 6.5rem); font-weight: 700; letter-spacing: -.045em; line-height: .95; }
+  .cover p { color: var(--grey); font-size: 1.15rem; max-width: 34rem; }
+
+  /* logo */
+  .tiles { display: grid; gap: 1px; background: var(--line); border: .0625rem solid var(--line); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .tile { display: grid; place-items: center; gap: 1rem; padding: 2rem 1rem 1.4rem; text-align: center; }
+  .tile svg { width: 9rem; height: auto; }
+  .tile.on-black { background: var(--black); color: var(--white); }
+  .tile.on-white { background: var(--white); color: var(--black); }
+  .tile p { font-size: .95rem; }
+  .tile.on-black p { color: var(--grey); }
+  .lockup { display: inline-flex; align-items: center; gap: .7rem; font-weight: 700; font-size: 1.6rem; letter-spacing: -.02em; }
+  .lockup svg { width: 4rem; }
+  .parts { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .part { display: grid; gap: .5rem; }
+  .part svg { width: 100%; max-width: 12rem; height: auto; }
+  .part p { color: var(--grey); }
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .rules li { padding-left: 1.6rem; position: relative; }
+  .rules li::before { position: absolute; left: 0; font-weight: 800; }
+  .do li::before { content: "\2714\FE0E"; color: var(--ok); }
+  .dont li::before { content: "\2716\FE0E"; color: var(--error); }
+
+  /* colour */
+  .swatches { display: grid; gap: 1px; background: var(--line); border: .0625rem solid var(--line); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .swatch { background: var(--black); }
+  .chip { height: 8rem; display: flex; align-items: end; padding: .8rem 1rem; font-size: 1.3rem; font-weight: 600; }
+  .swatch dl { margin: 0; padding: .9rem 1rem 1.1rem; display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; font-size: .95rem; }
+  .swatch dt { color: var(--grey); }
+  .swatch dd { margin: 0; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  caption { text-align: left; color: var(--grey); padding-bottom: .6rem; }
+  th, td { text-align: left; padding: .65rem .8rem; border-bottom: .0625rem solid var(--line); vertical-align: top; }
+  thead th { font-weight: 600; border-bottom-color: var(--grey); }
+  .scroll { overflow-x: auto; }
+
+  /* type */
+  .specimen { display: grid; gap: 0; border-top: .0625rem solid var(--line); }
+  .row { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: .4rem 2rem; padding: 1.2rem 0; border-bottom: .0625rem solid var(--line); align-items: baseline; }
+  @media (max-width: 40rem) { .row { grid-template-columns: minmax(0, 1fr); } }
+  .meta { color: var(--grey); font-size: .9rem; }
+  .t-display { font-size: clamp(2.4rem, 6vw, 4.6rem); font-weight: 250; letter-spacing: -.04em; line-height: 1.02; }
+  .t-heading { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 300; letter-spacing: -.035em; line-height: 1.05; }
+  .t-title { font-size: 1.5rem; font-weight: 600; letter-spacing: -.015em; }
+  .t-body { font-size: 1rem; }
+  .t-small { font-size: .9rem; color: var(--grey); }
+
+  /* components */
+  .demo-row { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+  .btn { display: inline-flex; align-items: center; min-height: 3rem; padding: .6rem 1.4rem; border-radius: 999px; font-weight: 700; border: .0625rem solid var(--white); }
+  .btn.solid { background: var(--white); color: var(--black); }
+  .btn.line { background: transparent; color: var(--white); }
+  .btn.focus { outline: .19rem solid var(--white); outline-offset: .25rem; }
+  .btn.off { border-style: dashed; border-color: var(--grey); color: var(--grey); }
+  .ins { background: var(--white); color: var(--black); padding: 0 .2em; border-radius: .08em; font-weight: 500; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .flagged { text-decoration: underline dashed; text-underline-offset: .25em; }
+  .quote { font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 300; letter-spacing: -.02em; line-height: 1.35; }
+  .status { display: inline-block; min-width: 6.5rem; text-align: center; font-weight: 700; font-size: .85rem; padding: .05rem .5rem; border: .0625rem solid currentColor; border-radius: 999px; }
+  .status.done { color: var(--ok); } .status.todo { color: var(--error); } .status.dis { color: var(--grey); text-decoration: line-through; }
+  .pill { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .35rem .95rem .35rem .4rem; border: .125rem solid var(--grey); border-radius: 999px; font-weight: 700; }
+  .pill .n { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: .125rem solid currentColor; font-size: .9rem; }
+  .pill.now { background: var(--white); color: var(--black); border-color: var(--white); }
+  .pill.now .n { background: var(--black); color: var(--white); border-color: var(--black); }
+  .panel { border: .125rem solid var(--grey); border-radius: .85rem; padding: 1.2rem 1.3rem 1.2rem 1.8rem; position: relative; overflow: hidden; display: grid; gap: .8rem; }
+  .panel::before { content: ""; position: absolute; inset: 0 auto 0 0; width: .5rem; background: var(--white); }
+  .panel .big { font-size: 1.4rem; }
+
+  .principles { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: .0625rem solid var(--line); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .principles li { background: var(--black); padding: 1.3rem; display: grid; gap: .4rem; }
+  .principles strong { font-size: 1.15rem; font-weight: 600; }
+  .principles span { color: var(--grey); }
+
+  footer { border-top: .0625rem solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; padding-top: 1.5rem; padding-bottom: 2rem; color: var(--grey); }
+  @media (forced-colors: active) { .ins { forced-color-adjust: none; background: Mark; color: MarkText; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<header class="top">
+  <div class="wrap">
+    <a class="home" href="index.html"><svg viewBox="208 236 608 360" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M332 385v60M382 345v140M432 370v90M592 370v90M642 345v140M692 385v60" stroke-width="20"/></g><circle cx="512" cy="415" r="32" fill="currentColor"/></svg>Pointless</a>
+    <a href="app.html">Open the app</a>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section class="cover" aria-labelledby="cover-h">
+    <svg viewBox="208 236 608 360" role="img" aria-label="Pointless logo: a dot between two brackets, with sound waves on each side"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13"/></g><circle cx="512" cy="415" r="30" fill="#fff"/></svg>
+    <h1 id="cover-h">Pointless</h1>
+    <p>Brand and accessibility guide. Pointless lets a sighted helper name what a lecturer points at, so blind and low-vision students can follow a recorded lecture by ear.</p>
+  </section>
+
+  <section aria-labelledby="logo-h">
+    <h2 id="logo-h">The logo</h2>
+    <p class="lead">A point between brackets, turning into sound. It is the product in one shape: the thing being pointed at, named in brackets, and heard.</p>
+    <div class="parts">
+      <div class="part">
+        <svg viewBox="208 236 608 360" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13" stroke="#3a3a3a"/></g><circle cx="512" cy="415" r="30" fill="#3a3a3a"/></svg>
+        <h3>The brackets</h3>
+        <p>Where a helper writes what was meant: “take this [the plus 5]”.</p>
+      </div>
+      <div class="part">
+        <svg viewBox="208 236 608 360" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44" stroke="#3a3a3a"/><path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13" stroke="#3a3a3a"/></g><circle cx="512" cy="415" r="30" fill="#fff"/></svg>
+        <h3>The point</h3>
+        <p>The thing the lecturer pointed at, which a listener could not see.</p>
+      </div>
+      <div class="part">
+        <svg viewBox="208 236 608 360" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44" stroke="#3a3a3a"/><path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13" stroke="#fff"/></g><circle cx="512" cy="415" r="30" fill="#3a3a3a"/></svg>
+        <h3>The sound</h3>
+        <p>The explanation, spoken or sent to a screen reader at the right moment.</p>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile on-black">
+        <svg viewBox="208 236 608 360" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13"/></g><circle cx="512" cy="415" r="30" fill="currentColor"/></svg>
+        <p>White on black, for the home page and this guide.</p>
+      </div>
+      <div class="tile on-white">
+        <svg viewBox="208 236 608 360" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13"/></g><circle cx="512" cy="415" r="30" fill="currentColor"/></svg>
+        <p>Black on white, for the app and for print.</p>
+      </div>
+      <div class="tile on-black">
+        <span class="lockup"><svg viewBox="208 236 608 360" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M332 385v60M382 345v140M432 370v90M592 370v90M642 345v140M692 385v60" stroke-width="20"/></g><circle cx="512" cy="415" r="32" fill="currentColor"/></svg>Pointless</span>
+        <p>Small sizes drop to six bars, so the waves stay distinct.</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="cell">
+        <h3>Do</h3>
+        <ul class="rules do">
+          <li>Use the full mark above 64 px wide, the six-bar mark below that.</li>
+          <li>Leave clear space of half the bracket width on every side.</li>
+          <li>Hide the mark from screen readers when the word “Pointless” sits next to it.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <h3>Don't</h3>
+        <ul class="rules dont">
+          <li>Add colour. The brand is black and white.</li>
+          <li>Put the mark in a box or circle. The brackets are the container.</li>
+          <li>Animate it without a reduced-motion version.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="colour-h">
+    <h2 id="colour-h">Colour</h2>
+    <p class="lead">Two surfaces, one palette. The home page and this guide are black with little white text. The app, where helpers and students work for longer, is white with black text, and can be switched to black in its settings. Meaning never depends on colour: added words are inverted and bracketed, and statuses always have a word.</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#000;color:#fff;border-bottom:.0625rem solid #2a2a2a">Black</div><dl><dt>Hex</dt><dd>#000000</dd><dt>Use</dt><dd>Every background</dd></dl></div>
+      <div class="swatch"><div class="chip" style="background:#fff;color:#000">White</div><dl><dt>Hex</dt><dd>#FFFFFF</dd><dt>Use</dt><dd>Text, primary buttons, added words</dd><dt>On black</dt><dd>21 : 1</dd></dl></div>
+      <div class="swatch"><div class="chip" style="background:#a3a3a3;color:#000">Grey</div><dl><dt>Hex</dt><dd>#A3A3A3</dd><dt>Use</dt><dd>Secondary text on black. On white the app uses #4D4D4D (8.5 : 1)</dd><dt>On black</dt><dd>8.3 : 1</dd></dl></div>
+      <div class="swatch"><div class="chip" style="background:#2a2a2a;color:#fff">Line</div><dl><dt>Hex</dt><dd>#2A2A2A</dd><dt>Use</dt><dd>Dividers and card edges only, never text</dd></dl></div>
+    </div>
+    <div class="scroll">
+      <table>
+        <caption>Status colours, used only next to a word</caption>
+        <thead><tr><th scope="col">Meaning</th><th scope="col">Colour</th><th scope="col">On black</th><th scope="col">On white (the app)</th></tr></thead>
+        <tbody>
+          <tr><td>To do, errors</td><td>#FF9A8F</td><td>10 : 1</td><td>#A3000B, 8.2 : 1 on white</td></tr>
+          <tr><td>Explained, correct</td><td>#7EDDA4</td><td>13 : 1</td><td>#0A5C2E, 8.1 : 1 on white</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="type-h">
+    <h2 id="type-h">Type</h2>
+    <p class="lead">One family: Atkinson Hyperlegible Next, designed by the Braille Institute so that letters like I, l and 1 can't be confused by low-vision readers. Large and light for display, plain and steady for reading. Base size 18 px, in rem, so it follows the reader's own text size.</p>
+    <div class="specimen">
+      <div class="row"><p class="meta">Display, weight 250</p><p class="t-display">Every “this” gets a name.</p></div>
+      <div class="row"><p class="meta">Heading, weight 300</p><p class="t-heading">It waits for you.</p></div>
+      <div class="row"><p class="meta">Title, weight 600</p><p class="t-title">Name what was meant</p></div>
+      <div class="row"><p class="meta">Body, 18 px, line height 1.6</p><p class="t-body">A teacher or classmate looks at the paused frame and types what was pointed at.</p></div>
+      <div class="row"><p class="meta">Secondary, grey</p><p class="t-small">Your files stay in your browser. Nothing is uploaded.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="voice-h">
+    <h2 id="voice-h">Voice</h2>
+    <p class="lead">We write the way we ask helpers to write: name the thing, not the gesture. Plain words, short sentences, no hype.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Instead of</th><th scope="col">Write</th><th scope="col">Why</th></tr></thead>
+        <tbody>
+          <tr><td>“that thing on the left”</td><td>“the plus 5”</td><td>Name it the way the board would read aloud.</td></tr>
+          <tr><td>“the teacher points right”</td><td>“to the right side, after the 20”</td><td>Describe the meaning, not the movement.</td></tr>
+          <tr><td>“Oops! Something went wrong”</td><td>“No subtitle lines were found in this file. Check that it is an SRT or VTT file.”</td><td>Say what happened and what to do next.</td></tr>
+          <tr><td>“AI-powered accessibility”</td><td>“A helper writes what was meant. Pointless says it at the right moment.”</td><td>Be honest about who does what.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="comp-h">
+    <h2 id="comp-h">Components</h2>
+    <p class="lead">Few, plain and large. Every target is at least 44 by 44 px, and every state is shown by shape or words as well as colour.</p>
+    <div class="grid comp-grid">
+      <div class="cell wide"><h3>A line with explanations</h3><p class="quote" style="color:#fff">“Take <span class="flagged">this</span> <span class="ins">[the plus 5]</span>, and move it <span class="flagged">over there</span> <span class="ins">[to the right side, after the 20]</span>.”</p><p>Words to explain get a dashed underline. Added words are inverted and bracketed.</p></div>
+      <div class="cell"><h3>Buttons</h3><div class="demo-row" aria-hidden="true"><span class="btn solid">Listen to the sample, already explained</span><span class="btn line">Use your own lecture</span><span class="btn off">Previous moment</span></div><p>Solid for the main action, outline for the rest, dashed when unavailable.</p></div>
+      <div class="cell"><h3>Focus</h3><div class="demo-row" aria-hidden="true"><span class="btn line focus">Resume lecture</span></div><p>A white ring with a gap, visible on black and on every button.</p></div>
+      <div class="cell"><h3>Steps</h3><div class="demo-row" aria-hidden="true"><span class="pill"><span class="n">2</span>Explain (for the helper)</span><span class="pill now"><span class="n">3</span>Listen (for the student)</span></div><p>The current step is filled, and marked for screen readers too.</p></div>
+      <div class="cell"><h3>Page intro</h3><p style="color:#fff;font-size:1.2rem">For the student: press Play, and the lecture pauses at each unclear moment to tell you what the speaker was pointing at.</p><p>Every app page opens with a short, prominent line under its title: what the page is for and who it is for (the helper or the student). Say who first, then the one thing to do.</p></div>
+      <div class="cell"><h3>Unclear moment status</h3><div class="demo-row" aria-hidden="true"><span class="status done">Explained</span><span class="status todo">To do</span><span class="status dis">Skipped</span></div><p>Always a word. Colour and strike-through only back it up.</p></div>
+      <div class="cell"><h3>Explanation panel</h3><div class="panel" aria-hidden="true"><p class="big">“this guy” means the 3 in front of x.</p><div class="demo-row"><span class="btn solid">Resume lecture</span><span class="btn line">Repeat</span></div></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="prin-h">
+    <h2 id="prin-h">Accessibility is the brand</h2>
+    <ul class="principles">
+      <li><strong>Never talk over a screen reader.</strong><span>Screen-reader mode sends explanations to the reader and waits.</span></li>
+      <li><strong>7:1 or better.</strong><span>Every text colour meets WCAG AAA, on black and on white.</span></li>
+      <li><strong>Never colour alone.</strong><span>Words, brackets and shapes carry the meaning.</span></li>
+      <li><strong>Everything by keyboard.</strong><span>Visible focus, and shortcuts that never take keys from text boxes.</span></li>
+      <li><strong>Motion is optional.</strong><span>Reduced motion, small screens and 200% zoom get a still, complete page.</span></li>
+      <li><strong>Respects the device.</strong><span>The app is white by default, with a Black setting and Windows High Contrast support.</span></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Pointless brand guide. Built for AccessED Hacks.</p>
+    <p><a href="index.html">Home</a>&ensp;<a href="app.html">Open the app</a></p>
+  </div>
+</footer>
+</body>
+</html>

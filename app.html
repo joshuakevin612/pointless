@@ -15,7 +15,7 @@
 <header class="site-header">
   <div class="header-inner">
   <div class="brand-row">
-    <a class="logo" href="#load" aria-label="Pointless, go to start">
+    <a class="logo" href="index.html" aria-label="Pointless home">
       <svg class="logo-mark" viewBox="208 236 608 360" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M307 405v20M332 385v60M357 360v110M382 345v140M407 330v170M432 370v90M457 397v36M567 397v36M592 370v90M617 330v170M642 345v140M667 360v110M692 385v60M717 405v20" stroke-width="13"/></g><circle cx="512" cy="415" r="30" fill="currentColor"/></svg>
       <span class="wordmark">Pointless</span>
     </a>
@@ -26,7 +26,7 @@
       <li><a href="#load" data-route="load"><span class="step-n">1</span> Add a lecture</a></li>
       <li><a href="#repair" data-route="repair"><span class="step-n">2</span> Explain <span class="step-who">(for the helper)</span></a></li>
       <li><a href="#learn" data-route="learn"><span class="step-n">3</span> Listen <span class="step-who">(for the student)</span></a></li>
-      <li><a href="#practice" data-route="practice"><span class="step-n">4</span> Practice <span class="step-who">(sample lecture)</span></a></li>
+      <li><a href="#practice" data-route="practice"><span class="step-n">4</span> Practice</a></li>
       <li><a href="#export" data-route="export"><span class="step-n">5</span> Save and share</a></li>
     </ol>
   </nav>
@@ -62,8 +62,12 @@
     </div>
 
     <div id="current-project" class="card" hidden>
-      <h2>Current lecture</h2>
+      <h2 id="current-heading" tabindex="-1">Current lecture</h2>
       <p id="current-summary"></p>
+      <div id="auto-caption-note" hidden>
+        <p>These captions were made automatically from the sound, so some words may be wrong. Check them while you explain the unclear moments. You can download them to use elsewhere.</p>
+        <p class="button-row"><button type="button" id="dl-captions">Download the captions (.vtt)</button></p>
+      </div>
       <div id="reselect-video" hidden>
         <p id="reselect-msg"></p>
         <label for="reselect-input">Choose the video file again</label>
@@ -78,7 +82,7 @@
 
     <form id="load-form" class="card drop-zone" novalidate>
       <h2>Use your own lecture</h2>
-      <p class="hint">Your files stay in this browser. Nothing is uploaded. You can also drop a video and a subtitle file onto this box.</p>
+      <p class="hint">Your video and subtitles never leave your device. You can also drop a video and a subtitle file onto this box.</p>
 
       <fieldset>
         <legend>Video</legend>
@@ -87,20 +91,34 @@
         <div class="radio"><input type="radio" name="vsrc" id="vsrc-none" value="none"><label for="vsrc-none">No video — just use the subtitle file</label></div>
 
         <div class="field" id="field-video">
-          <label for="video-input">Video file (MP4 or WebM)</label>
-          <input id="video-input" type="file" accept="video/*">
+          <label for="video-input">Video or audio file (MP4, WebM, MP3 or WAV)</label>
+          <input id="video-input" type="file" accept="video/*,audio/*">
         </div>
         <div class="field" id="field-yt" hidden>
           <label for="yt-input">YouTube link</label>
           <input id="yt-input" type="url" inputmode="url" autocomplete="off" aria-describedby="yt-hint" placeholder="https://www.youtube.com/watch?v=…">
-          <p id="yt-hint" class="hint">The video plays from YouTube, so YouTube receives the video id. Some owners block embedding. You still need a subtitle file: this app can’t read YouTube’s own subtitles.</p>
+          <p id="yt-hint" class="hint">The video plays from YouTube, so YouTube receives the video id. Some owners block embedding. You need a subtitle file: this app can’t read YouTube’s own subtitles, and it can only make captions from a video file on this device.</p>
         </div>
       </fieldset>
 
       <div class="field">
-        <label for="subs-input">Subtitle file (.srt or .vtt) <span class="req">required</span></label>
+        <label for="subs-input">Subtitle file (.srt or .vtt)</label>
         <input id="subs-input" type="file" accept=".srt,.vtt,text/vtt" aria-describedby="subs-hint">
-        <p id="subs-hint" class="hint">This is the file of words spoken in the video, with their times. Its name usually ends in .srt or .vtt. YouTube Studio, Zoom and Panopto can download one for your recording. Pointless reads it to find the unclear moments. It can’t make subtitles itself yet.</p>
+        <p id="subs-hint" class="hint">This is the file of words spoken in the video, with their times. Its name usually ends in .srt or .vtt. YouTube Studio, Zoom and Panopto can download one for your recording. Pointless reads it to find the unclear moments.</p>
+      </div>
+      <div id="auto-captions" class="auto-captions">
+        <h3>No subtitle file?</h3>
+        <p>Pointless can make captions from the sound of your video or audio file. It takes a few minutes for a long lecture. English only.</p>
+        <p class="hint">The first time, your browser downloads the Whisper speech model (80 to 210 MB, depending on your computer) and keeps it for next time. Your video stays on your device: its sound is turned into text here, in your browser.</p>
+        <p class="button-row">
+          <button type="button" id="make-captions">Make captions from the video</button>
+          <button type="button" id="cancel-captions" class="button-quiet" hidden>Cancel</button>
+        </p>
+        <div id="caption-progress" class="caption-progress" hidden>
+          <p id="caption-stage" class="progress"></p>
+          <progress id="caption-bar" aria-labelledby="caption-stage" max="100"></progress>
+          <p id="caption-detail" class="hint"></p>
+        </div>
       </div>
       <div class="field">
         <label for="title-input">Lecture title (optional)</label>
@@ -120,7 +138,11 @@
 
   <!-- ===================== 2. REPAIR ===================== -->
   <section id="view-repair" class="view" data-view="repair" aria-labelledby="view-title" hidden>
-    <div class="needs-project" hidden><p>There is no lecture yet. <a href="#load">Add a lecture</a> first.</p></div>
+    <div class="needs-project empty-state" hidden>
+      <p class="empty-state-lead">There is no lecture yet.</p>
+      <p>Add a lecture first, then come back here to explain its unclear moments. Or try it first on the sample lecture.</p>
+      <p class="button-row"><a class="button button-primary" href="#load">Add a lecture</a> <a class="button" href="app.html?sample=blank#repair">Explain the sample lecture</a></p>
+    </div>
     <div class="has-project">
       <p id="repair-progress" class="progress"></p>
 
@@ -176,7 +198,11 @@
 
   <!-- ===================== 3. LEARN ===================== -->
   <section id="view-learn" class="view" data-view="learn" aria-labelledby="view-title" hidden>
-    <div class="needs-project" hidden><p>There is no lecture yet. <a href="#load">Add a lecture</a> first.</p></div>
+    <div class="needs-project empty-state" hidden>
+      <p class="empty-state-lead">There is no lecture yet.</p>
+      <p>Add a lecture first, then come back here to listen. Or listen to the sample lecture, which is already explained.</p>
+      <p class="button-row"><a class="button button-primary" href="#load">Add a lecture</a> <a class="button" href="app.html?sample=filled#learn">Listen to the sample lecture</a></p>
+    </div>
     <div class="has-project">
       <fieldset class="card">
         <legend>Playback</legend>
@@ -256,7 +282,11 @@
 
   <!-- ===================== 5. EXPORT ===================== -->
   <section id="view-export" class="view" data-view="export" aria-labelledby="view-title" hidden>
-    <div class="needs-project" hidden><p>There is no lecture yet. <a href="#load">Add a lecture</a> first.</p></div>
+    <div class="needs-project empty-state" hidden>
+      <p class="empty-state-lead">There is no lecture yet.</p>
+      <p>Add a lecture first, then come back here to download the transcript and subtitles with explanations.</p>
+      <p class="button-row"><a class="button button-primary" href="#load">Add a lecture</a> <a class="button" href="app.html?sample=filled#learn">Try the sample lecture</a></p>
+    </div>
     <div class="has-project">
       <div class="card">
         <h2>Download</h2>
@@ -278,13 +308,6 @@
     </div>
   </section>
 </main>
-
-<footer class="site-footer">
-  <div class="footer-inner">
-    <p>Pointless runs entirely in your browser. No account, no uploads.</p>
-    <p><a href="index.html">About Pointless</a> · <a href="brand.html">Brand and accessibility guide</a> · <a href="README.md">How it works, credits and limits</a></p>
-  </div>
-</footer>
 
 <div id="live-polite" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 <div id="live-assertive" class="visually-hidden" aria-live="assertive" aria-atomic="true"></div>

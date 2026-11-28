@@ -6,11 +6,11 @@ import { formatTime } from '../subtitles.js';
 let app;
 let $;
 
-function safeName(s) {
+export function safeName(s) {
   return (s || 'lecture').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'lecture';
 }
 
-function download(name, text, type) {
+export function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;

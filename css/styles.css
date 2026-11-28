@@ -10,6 +10,7 @@
   --black: #000000;
   --white: #ffffff;
   --bg: #ffffff; --surface: #ffffff; --text: #000000; --muted: #4d4d4d; --edge: #d4d4d4;
+  --soft: #f4f4f4;            /* quiet shaded panels, e.g. the no-lecture card */
   --control: #4d4d4d;         /* edges of things you can operate: 8.5:1 */
   --accent: #000000;          /* primary buttons, links, selected step */
   --accent-text: #ffffff;
@@ -27,14 +28,14 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #000000; --surface: #000000; --text: #ffffff; --muted: #a3a3a3; --edge: #2a2a2a;
+  --bg: #000000; --surface: #000000; --text: #ffffff; --muted: #a3a3a3; --edge: #2a2a2a; --soft: #111111;
   --control: #a3a3a3; --accent: #ffffff; --accent-text: #000000; --mark-bg: #ffffff; --mark-text: #000000;
   --focus: #ffffff; --focus-halo: #000000; --error: #ff9a8f; --ok: #7edda4;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --bg: #000000; --surface: #000000; --text: #ffffff; --muted: #a3a3a3; --edge: #2a2a2a;
+    --bg: #000000; --surface: #000000; --text: #ffffff; --muted: #a3a3a3; --edge: #2a2a2a; --soft: #111111;
     --control: #a3a3a3; --accent: #ffffff; --accent-text: #000000; --mark-bg: #ffffff; --mark-text: #000000;
     --focus: #ffffff; --focus-halo: #000000; --error: #ff9a8f; --ok: #7edda4;
     color-scheme: dark;
@@ -44,7 +45,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { font-size: 112.5%; } /* 18px, still follows the user's own font-size setting */
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; overflow-wrap: anywhere; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; overflow-wrap: anywhere;
+}
 
 a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 0.1em; }
 a:hover { text-decoration-thickness: 0.2em; }
@@ -83,7 +85,7 @@ a:hover { text-decoration-thickness: 0.2em; }
 .project-status { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
 /* ---------- layout ---------- */
-.layout { max-width: 78rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); }
+.layout { width: 100%; max-width: 78rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); align-content: start; }
 .layout > h1 { margin: 0.25rem 0 0; font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.15; letter-spacing: -0.02em; }
 @media (min-width: 60rem) {
   .layout.with-stage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
@@ -103,6 +105,22 @@ a:hover { text-decoration-thickness: 0.2em; }
 .page-intro .page-intro-who { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.01em; margin-bottom: 0.3rem; }
 
 .view { display: grid; gap: var(--gap); min-width: 0; }
+
+/* No lecture loaded yet: one softly shaded card under the intro, with the way forward as buttons. */
+#practice-list { display: grid; gap: var(--gap); }
+.recall .said-quote { margin: 0.4rem 0; padding-left: 0.9rem; border-left: 0.25rem solid var(--edge); }
+
+.empty-state {
+  max-width: 60rem; padding: 1.35rem 1.35rem 1.4rem;
+  background: var(--soft); border: 0.0625rem solid var(--edge); border-radius: var(--radius);
+}
+.empty-state p { margin: 0; max-width: 42rem; }
+.empty-state p + p { margin-top: 0.4rem; }
+.empty-state .empty-state-lead { font-weight: 800; font-size: 1.2rem; line-height: 1.3; }
+.empty-state .button-row { margin-top: 1.1rem; }
+@media (max-width: 30rem) {
+  .empty-state .button-row .button { flex: 1 1 100%; }
+}
 .view[hidden], [hidden] { display: none !important; }
 
 .card { background: var(--surface); border: 0.0625rem solid var(--edge); border-radius: var(--radius); padding: 1.2rem 1.35rem; min-width: 0; }
@@ -145,6 +163,11 @@ textarea { resize: vertical; }
 .error::before { content: "Error: "; }
 .progress { font-weight: 700; margin: 0; }
 .drop-zone.dragging { outline: 0.25rem dashed var(--accent); outline-offset: 0.3rem; }
+.auto-captions { margin: 1.1rem 0 0; padding: 0.9rem 0 0; border-top: 0.0625rem solid var(--edge); min-width: 0; }
+.auto-captions h3 { font-size: 1.15rem; margin: 0 0 0.3rem; }
+.auto-captions p { margin: 0.3rem 0 0; }
+.caption-progress { margin: 0.8rem 0 0; display: grid; gap: 0.35rem; min-width: 0; }
+.caption-progress progress { width: 100%; max-width: 40rem; height: 1.25rem; accent-color: var(--accent); }
 
 /* ---------- stage ---------- */
 .stage { display: grid; gap: 0.75rem; min-width: 0; }
@@ -203,9 +226,6 @@ details summary { cursor: pointer; font-weight: 800; font-size: 1.15rem; min-hei
 .transcript { margin: 0; padding-left: 1.6rem; display: grid; gap: 0.35rem; }
 .transcript .ts { font-variant-numeric: tabular-nums; color: var(--muted); }
 
-.site-footer { border-top: 0.0625rem solid var(--edge); }
-.footer-inner { max-width: 78rem; margin: 0 auto; padding: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; justify-content: space-between; color: var(--muted); }
-.footer-inner p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
@@ -216,5 +236,8 @@ details summary { cursor: pointer; font-weight: 800; font-size: 1.15rem; min-hei
   .status-tag, .steps a[aria-current="page"] { border: 0.2rem solid CanvasText; }
   .clar-panel::before { background: Highlight; }
   .page-intro { border-color: CanvasText; border-left-color: Highlight; }
+  .empty-state { border-color: CanvasText; }
+  .auto-captions { border-top-color: CanvasText; }
+  .caption-progress progress { border: 0.0625rem solid CanvasText; }
 }
 

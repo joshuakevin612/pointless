@@ -35,9 +35,9 @@ const ROUTES = {
     ] },
   },
   practice: {
-    title: 'Practice with the sample lecture', stage: false, view: practiceView,
-    intro: { who: 'For the student, after listening to the sample lecture', text: [
-      'These problems go with the sample only, not with your own lectures. The sample solved 3x + 5 = 20: move the 5 to the other side, then divide by 3. Solve these the same way and type the value of x.',
+    title: 'Practice', stage: false, view: practiceView,
+    intro: { who: 'For the student, after listening to the lecture', text: [
+      'Check what you remember. With the sample lecture, or with no lecture loaded, you solve equations like the one in the sample. With your own lecture, you answer questions about the moments the helper explained.',
     ] },
   },
   export: {

@@ -1,9 +1,12 @@
-// Load view: the sample, your own video + subtitles, saved project import, re-selecting a video.
-import { parseSubtitles } from '../subtitles.js';
+// Load view: the sample, your own video + subtitles (or captions made from the video),
+// saved project import, re-selecting a video.
+import { parseSubtitles, toVTT } from '../subtitles.js';
 import { newProject, validateProject, counts, clearSavedProject, addManualFlag } from '../project.js';
 import { parseYouTubeId } from '../player.js';
+import { canMakeCaptions, makeCaptions } from '../autocaption.js';
+import { download, safeName } from './export.js';
 
-const VIDEO_EXT = /\.(mp4|m4v|webm|ogv|ogg|mov|mkv)$/i;
+const VIDEO_EXT = /\.(mp4|m4v|webm|ogv|ogg|mov|mkv|mp3|m4a|wav|oga|opus|flac)$/i;
 const SUB_EXT = /\.(srt|vtt)$/i;
 
 let app;
@@ -51,6 +54,7 @@ function syncVideoFields() {
   const v = videoSource();
   $('field-video').hidden = v !== 'file';
   $('field-yt').hidden = v !== 'youtube';
+  $('auto-captions').hidden = v !== 'file';
 }
 
 async function onSubmit(e) {
@@ -70,7 +74,12 @@ async function onSubmit(e) {
   } else {
     source = { type: 'none' };
   }
-  if (!subsFile) { showError('Choose a subtitle file (.srt or .vtt).'); $('subs-input').focus(); return; }
+  if (!subsFile) {
+    showError(v === 'file'
+      ? 'Choose a subtitle file (.srt or .vtt), or press "Make captions from the video".'
+      : 'Choose a subtitle file (.srt or .vtt).');
+    $('subs-input').focus(); return;
+  }
   let cues;
   try {
     cues = parseSubtitles(await subsFile.text(), subsFile.name);
@@ -82,6 +91,95 @@ async function onSubmit(e) {
   app.setProject(project, { file: v === 'file' ? videoFile : null });
   app.announce(`Added "${title}". ${cues.length} lines, ${project.flags.length} unclear moments found. Now explain each one.`);
   app.go('repair');
+}
+
+// ---------- making captions from the video ----------
+let job = null;
+let lastSay = { stage: '', step: 0, at: 0 };
+
+const MB = (bytes) => Math.max(1, Math.round(bytes / 1e6));
+const minutes = (sec) => (sec < 90 ? `${Math.round(sec)} seconds` : `${Math.round(sec / 60)} minutes`);
+
+const STAGE_TEXT = {
+  decode: 'Reading the sound from the file…',
+  library: 'Getting the caption maker ready…',
+  model: 'Getting the speech model. The download is only needed the first time.',
+  transcribe: 'Making captions…',
+};
+
+function setBusy(busy) {
+  $('make-captions').disabled = busy;
+  $('cancel-captions').hidden = !busy;
+  $('caption-progress').hidden = !busy;
+  $('load-form').querySelector('button[type="submit"]').disabled = busy;
+  if (!busy) lastSay = { stage: '', step: 0, at: 0 };
+}
+
+function onCaptionProgress(p) {
+  const bar = $('caption-bar');
+  let pct = null;
+  let detail = '';
+  if (p.stage === 'model' && p.total) {
+    pct = Math.min(100, Math.round((p.loaded / p.total) * 100));
+    detail = `${pct}% (${MB(p.loaded)} of ${MB(p.total)} MB). After this, your browser keeps the model.`;
+  } else if (p.stage === 'transcribe' && p.total) {
+    pct = Math.min(100, Math.round((p.done / p.total) * 100));
+    detail = `${pct}% (${minutes(p.done)} of ${minutes(p.total)} done).`;
+  }
+  $('caption-stage').textContent = STAGE_TEXT[p.stage] || '';
+  $('caption-detail').textContent = detail;
+  if (pct === null) bar.removeAttribute('value'); else bar.value = pct;
+
+  // Say each stage once, then every quarter, at most every 10 seconds. Not every tick.
+  const now = Date.now();
+  if (p.stage !== lastSay.stage) {
+    lastSay = { stage: p.stage, step: 0, at: now };
+    app.announce(STAGE_TEXT[p.stage] || '');
+  } else if (pct !== null) {
+    const step = Math.floor(pct / 25);
+    if (step > lastSay.step && step < 4 && now - lastSay.at >= 10000) {
+      lastSay = { stage: p.stage, step, at: now };
+      app.announce(`${p.stage === 'model' ? 'Downloading the speech model' : 'Making captions'}: ${pct}%.`);
+    }
+  }
+}
+
+async function onMakeCaptions() {
+  showError('');
+  if (job) return;
+  if (!canMakeCaptions()) { showError('This browser cannot make captions. Try a recent version of Chrome, Edge or Firefox.'); return; }
+  const videoFile = $('video-input').files[0];
+  if (!videoFile) {
+    showError('Choose the video or audio file first, then press "Make captions from the video".');
+    $('video-input').focus(); return;
+  }
+  setBusy(true);
+  job = makeCaptions(videoFile, onCaptionProgress);
+  let done = false;
+  try {
+    const { cues } = await job.promise;
+    const title = $('title-input').value.trim() || videoFile.name.replace(/\.[^.]+$/, '');
+    const source = { type: 'file', name: videoFile.name, size: videoFile.size };
+    // Same path as a subtitle file: newProject runs the detector.
+    const project = newProject({ title, source, subtitleName: 'Captions made automatically', cues });
+    project.captions = 'auto';
+    app.setProject(project, { file: videoFile });
+    done = true;
+    app.announce(`Captions made for "${title}": ${cues.length} lines, ${project.flags.length} unclear moments found. They were made automatically, so some words may be wrong. Next, explain the unclear moments.`);
+  } catch (e) {
+    if (e.name === 'AbortError') app.announce('Stopped making captions.');
+    else showError(e.message);
+  } finally {
+    job = null;
+    setBusy(false);
+  }
+  render();
+  if (app.route === 'load') (done ? $('current-heading') : $('make-captions')).focus();
+}
+
+function onDownloadCaptions() {
+  const p = app.project;
+  if (p) download(`${safeName(p.title)}-captions.vtt`, toVTT(p.cues), 'text/vtt;charset=utf-8');
 }
 
 async function onImport(e) {
@@ -125,14 +223,14 @@ function onDrop(e) {
   for (const f of e.dataTransfer.files) {
     const dt = new DataTransfer();
     dt.items.add(f);
-    if (f.type.startsWith('video/') || VIDEO_EXT.test(f.name)) {
+    if (f.type.startsWith('video/') || f.type.startsWith('audio/') || VIDEO_EXT.test(f.name)) {
       $('vsrc-file').checked = true; syncVideoFields();
       $('video-input').files = dt.files; added.push(`video "${f.name}"`);
     } else if (SUB_EXT.test(f.name)) {
       $('subs-input').files = dt.files; added.push(`subtitles "${f.name}"`);
     }
   }
-  app.announce(added.length ? `Added ${added.join(' and ')}.` : 'Those files are not a video or a subtitle file (.srt or .vtt).');
+  app.announce(added.length ? `Added ${added.join(' and ')}.` : 'Those files are not a video, an audio file or a subtitle file (.srt or .vtt).');
 }
 
 function render() {
@@ -144,6 +242,7 @@ function render() {
     $('current-summary').textContent = `"${p.title}": ${p.cues.length} lines, ${src}. ${n.clarified} explained, ${n.dismissed} skipped, ${n.pending} to do.`;
     const needVideo = p.source.type === 'file' && app.player?.kind === 'timer';
     $('reselect-video').hidden = !needVideo;
+    $('auto-caption-note').hidden = p.captions !== 'auto';
     if (needVideo) $('reselect-msg').textContent = `The browser cannot keep video files between visits. Choose "${p.source.name}" again to see it.`;
   }
   $('sample-video-note').textContent = app.sampleVideoAvailable
@@ -159,6 +258,9 @@ export function init(a) {
   $('load-form').addEventListener('submit', onSubmit);
   $('import-input').addEventListener('change', onImport);
   $('reselect-input').addEventListener('change', onReselect);
+  $('make-captions').addEventListener('click', onMakeCaptions);
+  $('cancel-captions').addEventListener('click', () => job?.cancel());
+  $('dl-captions').addEventListener('click', onDownloadCaptions);
   const form = $('load-form');
   form.addEventListener('dragover', (e) => { e.preventDefault(); form.classList.add('dragging'); });
   form.addEventListener('dragleave', () => form.classList.remove('dragging'));

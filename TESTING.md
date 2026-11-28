@@ -10,7 +10,7 @@ Please don't merge these columns when writing the submission.
 
 ## 1. Automated unit tests: `npm test`
 
-75 tests, all passing (Node 24, 2026-11-28).
+97 tests, all passing (Node 24, 2026-11-28).
 
 | Area | What is checked |
 |---|---|
@@ -21,6 +21,7 @@ Please don't merge these columns when writing the submission.
 | Project | Manual flags, removal, counts, import validation and error messages |
 | Practice | Answer parsing (`x = 5`, `10/2`, `−3`), substitution feedback, spoken equation text |
 | YouTube links | watch, youtu.be, shorts, embed and mobile links; rejects other sites |
+| Automatic captions | Whisper segments to subtitle lines: cue shape and ids, dropping [BLANK_AUDIO]/(music)/♪, fixing missing and overlapping times, sorting, repeats, splitting long lines at sentence ends with time shared by characters (max 84 characters), round trip through the detector and VTT writer; cutting audio at quiet points into windows of at most 30 s; silence check; plain error messages |
 | Sample | The detector's flags on the sample match the shipped example clarifications (15 flags + 1 manual, 10 pause points) |
 
 ## 2. Checked in a browser during development (Chromium, built-in app browser)
@@ -42,11 +43,20 @@ Please don't merge these columns when writing the submission.
 | Practice: wrong answer gets substitution feedback, right answer counted | Pass |
 | No horizontal scroll at 320 px wide on all 5 steps (equivalent to 400% zoom at 1280 px) | Pass, after fixing a fieldset overflow |
 | Visible focus ring on buttons in dark theme | Pass |
+| Automatic captions, WebGPU: a 16 s English WAV made with Windows text-to-speech ("Now take this, and move it over there…") was put in the file input by script and "Make captions from the video" pressed. All 5 lines came out word for word with sensible times; 4 unclear moments found ("this", "over there", "like this", "right here") | Pass |
+| Automatic captions, WASM (CPU) model: same audio, run directly. Same text ("3" instead of "three"), about 80 MB download, 3.8 s for 16 s of audio | Pass |
+| After captions: project created, note "made automatically, some words may be wrong" shown, focus moves to "Current lecture", the .vtt download is valid, the Explain step works with the audio file in the player | Pass |
+| Announcements while making captions: one per stage, then at most every quarter (checked by recording the live region) | Pass |
+| Cancel stops the job, says "Stopped making captions" and returns focus to the button; a file that is not audio gives a plain error; no file chosen moves focus to the file field; YouTube choice hides the caption maker and says why | Pass |
+| Caption maker at 320 px wide (no horizontal scroll) and in dark theme | Pass |
 | **Bug found and fixed:** the pause loop used `requestAnimationFrame`, which stops in hidden tabs, so pauses were missed. Now uses a 40 ms timer. | Fixed |
 
 Not yet checked in a browser: Firefox, Safari, a real local video file (only the
-subtitles-only and YouTube players were driven), downloads opening correctly, and the
-light theme's contrast measured with a tool.
+subtitles-only and YouTube players and a WAV audio file were driven), downloads opening correctly, and the
+light theme's contrast measured with a tool. Automatic captions not yet checked: a real
+lecture recording (long, noisy, with maths), an hour-long file (time and memory), the
+first model download on a slow connection, being offline the first time, and choosing the
+file with the real file picker (the test file was set by script).
 
 ## 3. Needs a person: please fill in
 
@@ -55,13 +65,14 @@ blind or low-vision learner tests it, ask their permission before quoting them.
 
 | Date | Tester (role, not name unless agreed) | Setup | Task | What happened | Fix / follow-up |
 |---|---|---|---|---|---|
-| | | NVDA + Firefox/Chrome, Windows | Follow the sample in screen-reader mode, then do Practice (sample lecture) | | |
+| | | NVDA + Firefox/Chrome, Windows | Follow the sample in screen-reader mode, then do Practice with the sample | | |
 | | | Narrator + Edge | Same | | |
 | | | VoiceOver + Safari, macOS/iOS | Same | | |
 | | | Keyboard only, no mouse | Add own files, explain 3 unclear moments, save and share | | |
 | | | Browser zoom 200% at 1280 px | All views | | |
 | | | Windows High Contrast / forced colours | All views | | |
 | | | A sighted helper who hasn't seen the app | Explain the sample from blank | Time taken: | |
+| | | NVDA or VoiceOver, a real lecture video, no subtitle file | Make captions from the video: are the progress announcements useful and not too chatty? How many caption mistakes needed fixing? | | |
 
 Questions worth asking a learner:
 

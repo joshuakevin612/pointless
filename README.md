@@ -6,7 +6,8 @@ A lecturer says *"take this, move it over there, and that cancels."* A blind or
 low-vision student hears every word but can't tell what "this", "there" or "that"
 mean. Captions don't help, because they repeat the same vague words.
 
-Pointless finds those moments in a lecture's subtitle file. A sighted helper (a
+Pointless finds those moments in a lecture's subtitles (a subtitle file, or captions it
+makes itself from a video file). A sighted helper (a
 teacher or classmate) writes a few words for each one, such as "the plus 5" or "to
 the right side". When the student plays the lecture, it pauses at the end of each
 of those lines, reads out the explanation, and carries on.
@@ -49,6 +50,15 @@ student does steps 3 and 4.
    and Panopto can download one. You can also drop the files onto the form, or
    choose "No video — just use the subtitle file". After adding, the app takes you
    to step 2.
+
+   **No subtitle file?** Choose a video or audio file on your device and press
+   "Make captions from the video". Pointless turns the speech into captions in your
+   browser with the Whisper speech model. The first time, the browser downloads the
+   model (about 80 MB, or about 210 MB on computers that can use the graphics chip)
+   and keeps it for next time. Your video never leaves your device. A progress bar
+   shows how far it has got, and you can cancel. The captions are made
+   automatically, so some words may be wrong: check them while you explain. You can
+   download them as a .vtt file. This works for files only, not YouTube links.
 2. **Explain (for the helper)**: step through each unclear moment. The video pauses
    at the estimated moment the phrase is said, and the line is shown with the words
    to explain marked. Type what was meant and press Ctrl+Enter, or choose "Not
@@ -62,8 +72,9 @@ student does steps 3 and 4.
      reader reads it. No browser voice talks over it. Press Resume (or K) when
      you're ready.
    - **Text only**: the explanation is shown until you press Resume.
-4. **Practice (sample lecture)**: three equations of the same form as the sample.
-   These only go with the sample lecture.
+4. **Practice**: with the sample lecture (or no lecture), three equations of the
+   same form as the sample. With your own lecture, one question per explained
+   unclear moment, checked against the helper's answer.
 5. **Save and share**: the transcript with explanations (.txt), subtitles with
    explanations (.vtt) and the project file (.json). Open a project file again on
    the Add a lecture page.
@@ -83,13 +94,18 @@ found it ("Why this was picked").
 | R2 here/there | "write it **here**", "it goes **there**." | "**There is** a rule", "there's", "there must be" |
 | R3 this/that/these/those | before punctuation or end of line ("take **this**,"), a vague noun ("**this term**"), or an action word ("**that** cancels") | a named thing ("this equation"), conjunctions ("so that we", "notice that the"), explanations ("this is called", "that's why") |
 
-Neighbouring matches merge, so "this one over here" becomes one unclear moment. The 75 unit
+Neighbouring matches merge, so "this one over here" becomes one unclear moment. The 97 unit
 tests in [`tests/`](tests) include a table of 44 sentences that pins down exactly
 what is and is not found.
 
 ## Privacy
 
-- Video and subtitle files are read in the browser. Nothing is uploaded.
+- Video and subtitle files are opened in the browser and never leave your device.
+- **Automatic captions** run entirely in your browser. The page downloads the
+  transformers.js library from jsDelivr and the Whisper model from Hugging Face
+  (both see your IP address, and only the first time, as the browser keeps them).
+  The sound of your video is turned into text on your device and is never sent
+  anywhere.
 - Work saves automatically to this browser's localStorage. Video files can't be
   stored there, so after a reload you choose the video again. The app checks that
   the name and size match.
@@ -109,8 +125,15 @@ what is and is not found.
   two" counts as named. Helpers can add unclear moments by hand. The rules also produce false
   positives, such as "let's solve **this**:" followed by the equation, which
   helpers skip.
-- **You must bring a subtitle file.** Pointless can't make subtitles yet and can't
-  read YouTube's own subtitles (that needs an API key or a server).
+- **Automatic captions are for files on your device only.** For a YouTube link you
+  still need a subtitle file: the browser can't read YouTube's sound or its
+  subtitles (that needs an API key or a server).
+- **Automatic captions make mistakes**, especially with maths symbols, names and
+  noisy rooms. Timing is per line. They need a recent Chrome, Edge or Firefox, an
+  internet connection the first time, and enough memory to hold the whole sound
+  track (about 230 MB for an hour). Without a graphics chip the browser uses the
+  slower CPU version: roughly 4 times faster than real time on a laptop, so about
+  15 minutes for an hour-long lecture.
 - **Explanations are only as good as the helper.** Nothing is written
   automatically.
 - **Some YouTube owners block embedding.** The app then shows YouTube's error.
@@ -131,6 +154,9 @@ index.html               landing page with the scroll story (js/landing.js, css/
 app.html                 the app (5 steps: Add a lecture, Explain, Listen, Practice, Save and share)
 css/styles.css           high-contrast light/dark themes, focus, reflow
 js/subtitles.js          SRT/VTT parser and VTT writer
+js/captions.js           automatic captions: cutting audio, Whisper output to subtitle lines
+js/autocaption.js        decodes a local file's sound and runs the caption worker
+js/caption-worker.js     Web Worker running Whisper through transformers.js
 js/detect.js             pointing-phrase rules
 js/schedule.js           when to pause
 js/export.js             transcript and VTT with explanations
@@ -146,8 +172,13 @@ tests/                   node --test unit tests
 
 - Built for AccessED Hacks by [your name or team], with help from Claude (Anthropic) as a
   coding assistant.
-- The app uses only web platform APIs (Web Speech API, HTML media) and, in YouTube
-  mode, the YouTube IFrame Player API.
+- The app uses web platform APIs (Web Speech API, HTML media, Web Audio, Web
+  Workers) and, in YouTube mode, the YouTube IFrame Player API.
+- Automatic captions use OpenAI's [Whisper](https://github.com/openai/whisper)
+  speech model (MIT licence), in the ONNX version
+  [`onnx-community/whisper-base.en`](https://huggingface.co/onnx-community/whisper-base.en),
+  run in the browser by Hugging Face's
+  [transformers.js](https://github.com/huggingface/transformers.js) (Apache 2.0).
 - The landing page's scroll animation uses GSAP and ScrollTrigger (GreenSock, free
   standard licence). Type is Atkinson Hyperlegible Next by the Braille Institute (SIL
   Open Font License). With reduced motion turned on, on small screens or at 200% zoom

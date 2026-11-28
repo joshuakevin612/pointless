@@ -46,6 +46,12 @@ h1, h2, h3, p { margin: 0; }
 
 /* Hero: "Pointless", then the logo's brackets open to hold "not really". The plain page
    shows the finished state; the motion version starts from the full logo (js/landing.js). */
+/* The logo comes first and the name sits under it. The h1 stays first in the HTML, so screen
+   readers still hear the name first. */
+.mark { order: 1; }
+.hero-name { order: 2; }
+.intro { order: 3; }
+.sentence-wrap { order: 4; }
 .hero-name { margin: 0; font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; }
 .mark { display: flex; align-items: center; height: var(--mark-h); }
 .mark .bars { display: none; }

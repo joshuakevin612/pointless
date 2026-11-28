@@ -52,18 +52,22 @@
       return Math.max(0, (need - inner) / 2);
     };
 
+    // "not really" stays hidden until the brackets open (set now, so it never flashes)
+    gsap.set(text, { opacity: 0 });
+
+    // first the whole logo draws itself, then "Pointless" arrives underneath it
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.hero-name-in', { yPercent: 40, opacity: 0, duration: 0.9 }, 0);
     $$('.paren path').forEach((p) => {
       const len = p.getTotalLength();
       gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
-      tl.to(p, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, 0.3);
+      tl.to(p, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, 0);
     });
-    tl.from('.dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2.5)' }, 0.55)
-      .from('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.7, stagger: { each: 0.05, from: 'center' } }, 0.75);
+    tl.from('.dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2.5)' }, 0.25)
+      .from('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.7, stagger: { each: 0.05, from: 'center' } }, 0.45)
+      .from('.hero-name-in', { yPercent: 40, opacity: 0, duration: 0.9 }, 1.3);
 
     // the logo opens: sound and point out, brackets apart, "not really" in
-    tl.addLabel('open', 2.4)
+    tl.addLabel('open', 2.9)
       .to('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.45, ease: 'power2.in', stagger: { each: 0.03, from: 'edges' } }, 'open')
       .to('.dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.35, ease: 'power2.in' }, 'open+=0.3')
       .to(parenL, { x: () => -spread(), duration: 0.8, ease: 'power3.inOut' }, 'open+=0.45')

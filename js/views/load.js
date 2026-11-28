@@ -1,6 +1,6 @@
 // Load view: the sample, your own video + subtitles (or captions made from the video),
 // saved project import, re-selecting a video.
-import { parseSubtitles, toVTT } from '../subtitles.js';
+import { parseSubtitles, parsePastedSubtitles, toVTT } from '../subtitles.js';
 import { newProject, validateProject, counts, clearSavedProject, addManualFlag } from '../project.js';
 import { parseYouTubeId } from '../player.js';
 import { canMakeCaptions, makeCaptions } from '../autocaption.js';
@@ -54,6 +54,7 @@ function syncVideoFields() {
   const v = videoSource();
   $('field-video').hidden = v !== 'file';
   $('field-yt').hidden = v !== 'youtube';
+  $('field-transcript').hidden = v !== 'youtube';
   $('auto-captions').hidden = v !== 'file';
 }
 
@@ -74,7 +75,12 @@ async function onSubmit(e) {
   } else {
     source = { type: 'none' };
   }
-  if (!subsFile) {
+  const pasted = v === 'youtube' ? $('transcript-input').value.trim() : '';
+  if (!subsFile && !pasted) {
+    if (v === 'youtube') {
+      showError('Paste the transcript from YouTube, or choose a subtitle file (.srt or .vtt).');
+      $('transcript-input').focus(); return;
+    }
     showError(v === 'file'
       ? 'Choose a subtitle file (.srt or .vtt), or press "Make captions from the video".'
       : 'Choose a subtitle file (.srt or .vtt).');
@@ -82,12 +88,13 @@ async function onSubmit(e) {
   }
   let cues;
   try {
-    cues = parseSubtitles(await subsFile.text(), subsFile.name);
+    cues = subsFile ? parseSubtitles(await subsFile.text(), subsFile.name) : parsePastedSubtitles(pasted);
   } catch (err) {
-    showError(err.message); $('subs-input').focus(); return;
+    showError(err.message); (subsFile ? $('subs-input') : $('transcript-input')).focus(); return;
   }
-  const title = $('title-input').value.trim() || (videoFile?.name || subsFile.name).replace(/\.[^.]+$/, '');
-  const project = newProject({ title, source, subtitleName: subsFile.name, cues });
+  const subtitleName = subsFile ? subsFile.name : 'Transcript pasted from YouTube';
+  const title = $('title-input').value.trim() || (videoFile?.name || subsFile?.name || 'YouTube lecture').replace(/\.[^.]+$/, '');
+  const project = newProject({ title, source, subtitleName, cues });
   app.setProject(project, { file: v === 'file' ? videoFile : null });
   app.announce(`Added "${title}". ${cues.length} lines, ${project.flags.length} unclear moments found. Now explain each one.`);
   app.go('repair');

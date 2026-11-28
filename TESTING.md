@@ -10,7 +10,7 @@ Please don't merge these columns when writing the submission.
 
 ## 1. Automated unit tests: `npm test`
 
-97 tests, all passing (Node 24, 2026-11-28).
+104 tests, all passing (Node 24, 2026-11-28).
 
 | Area | What is checked |
 |---|---|
@@ -22,6 +22,7 @@ Please don't merge these columns when writing the submission.
 | Practice | Answer parsing (`x = 5`, `10/2`, `−3`), substitution feedback, spoken equation text |
 | YouTube links | watch, youtu.be, shorts, embed and mobile links; rejects other sites |
 | Automatic captions | Whisper segments to subtitle lines: cue shape and ids, dropping [BLANK_AUDIO]/(music)/♪, fixing missing and overlapping times, sorting, repeats, splitting long lines at sentence ends with time shared by characters (max 84 characters), round trip through the detector and VTT writer; cutting audio at quiet points into windows of at most 30 s; silence check; plain error messages |
+| YouTube transcripts | Pasted transcript: times on their own line or before the words, hours, headings before the first time, spoken-time labels, [Music] notes, same-time lines merged, no stretching over long silences, pasted SRT accepted, plain error for text with no times, lower-case auto captions still flagged |
 | Sample | The detector's flags on the sample match the shipped example clarifications (15 flags + 1 manual, 10 pause points) |
 
 ## 2. Checked in a browser during development (Chromium, built-in app browser)
@@ -47,7 +48,8 @@ Please don't merge these columns when writing the submission.
 | Automatic captions, WASM (CPU) model: same audio, run directly. Same text ("3" instead of "three"), about 80 MB download, 3.8 s for 16 s of audio | Pass |
 | After captions: project created, note "made automatically, some words may be wrong" shown, focus moves to "Current lecture", the .vtt download is valid, the Explain step works with the audio file in the player | Pass |
 | Announcements while making captions: one per stage, then at most every quarter (checked by recording the live region) | Pass |
-| Cancel stops the job, says "Stopped making captions" and returns focus to the button; a file that is not audio gives a plain error; no file chosen moves focus to the file field; YouTube choice hides the caption maker and says why | Pass |
+| Cancel stops the job, says "Stopped making captions" and returns focus to the button; a file that is not audio gives a plain error; no file chosen moves focus to the file field; YouTube choice hides the caption maker | Pass |
+| YouTube link with a pasted transcript (set by script): the paste box shows only for YouTube; submitting with nothing gives a plain error and focuses the box; a pasted transcript with spoken-time labels makes 3 lines and 4 unclear moments and goes to Explain; no horizontal scroll at 320 px | Pass |
 | Caption maker at 320 px wide (no horizontal scroll) and in dark theme | Pass |
 | **Bug found and fixed:** the pause loop used `requestAnimationFrame`, which stops in hidden tabs, so pauses were missed. Now uses a 40 ms timer. | Fixed |
 
@@ -56,7 +58,7 @@ subtitles-only and YouTube players and a WAV audio file were driven), downloads 
 light theme's contrast measured with a tool. Automatic captions not yet checked: a real
 lecture recording (long, noisy, with maths), an hour-long file (time and memory), the
 first model download on a slow connection, being offline the first time, and choosing the
-file with the real file picker (the test file was set by script).
+file with the real file picker (the test file was set by script). Pasted YouTube transcripts not yet checked: a real copy from youtube.com (the exact text YouTube copies changes over time), and pasting with a screen reader.
 
 ## 3. Needs a person: please fill in
 

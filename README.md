@@ -59,6 +59,11 @@ student does steps 3 and 4.
    shows how far it has got, and you can cancel. The captions are made
    automatically, so some words may be wrong: check them while you explain. You can
    download them as a .vtt file. This works for files only, not YouTube links.
+
+   **YouTube link with no subtitle file?** Paste YouTube's own transcript instead.
+   On youtube.com, open the video's description, press "Show transcript", select
+   the whole list of times and words, copy it, and paste it into the box on the
+   form. Most videos have one, even if YouTube made the words automatically.
 2. **Explain (for the helper)**: step through each unclear moment. The video pauses
    at the estimated moment the phrase is said, and the line is shown with the words
    to explain marked. Type what was meant and press Ctrl+Enter, or choose "Not
@@ -125,9 +130,12 @@ what is and is not found.
   two" counts as named. Helpers can add unclear moments by hand. The rules also produce false
   positives, such as "let's solve **this**:" followed by the equation, which
   helpers skip.
-- **Automatic captions are for files on your device only.** For a YouTube link you
-  still need a subtitle file: the browser can't read YouTube's sound or its
-  subtitles (that needs an API key or a server).
+- **Automatic captions are for files on your device only.** The browser can't read
+  YouTube's sound or its subtitles (that needs an API key or a server), so for a
+  YouTube link you choose a subtitle file or paste the transcript by hand. A pasted
+  transcript only has start times, so each line's end is an estimate, and YouTube's
+  automatic words have no punctuation and some mistakes. Videos with no transcript
+  at all still need a subtitle file.
 - **Automatic captions make mistakes**, especially with maths symbols, names and
   noisy rooms. Timing is per line. They need a recent Chrome, Edge or Firefox, an
   internet connection the first time, and enough memory to hold the whole sound

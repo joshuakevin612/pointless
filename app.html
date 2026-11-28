@@ -97,7 +97,21 @@
         <div class="field" id="field-yt" hidden>
           <label for="yt-input">YouTube link</label>
           <input id="yt-input" type="url" inputmode="url" autocomplete="off" aria-describedby="yt-hint" placeholder="https://www.youtube.com/watch?v=…">
-          <p id="yt-hint" class="hint">The video plays from YouTube, so YouTube receives the video id. Some owners block embedding. You need a subtitle file: this app can’t read YouTube’s own subtitles, and it can only make captions from a video file on this device.</p>
+          <p id="yt-hint" class="hint">The video plays from YouTube, so YouTube receives the video id. Some owners block embedding.</p>
+        </div>
+        <div class="field" id="field-transcript" hidden>
+          <label for="transcript-input">YouTube transcript (paste it here)</label>
+          <textarea id="transcript-input" rows="6" spellcheck="false" aria-describedby="transcript-hint"></textarea>
+          <div id="transcript-hint" class="hint">
+            <p>No subtitle file? Copy the words from YouTube instead:</p>
+            <ol>
+              <li>Open the video on youtube.com and show the full description under it.</li>
+              <li>Press <strong>Show transcript</strong>. A list of times and words opens.</li>
+              <li>Select the whole list, from the first time to the last line, and copy it.</li>
+              <li>Paste it into this box. Keep the times, such as 0:04.</li>
+            </ol>
+            <p>Most videos have this, even when the words were made automatically by YouTube. If a subtitle file is chosen below, the file is used instead.</p>
+          </div>
         </div>
       </fieldset>
 

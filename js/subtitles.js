@@ -94,3 +94,76 @@ export function toVTT(cues) {
   });
   return out.join('\n');
 }
+
+// ---------- transcripts copied from YouTube ----------
+
+const STAMP_RE = /^(?:(\d+):)?(\d{1,2}):(\d{2})$/;
+// "0:04 so today we..." (timestamp and words on one line)
+const STAMP_INLINE_RE = /^((?:\d+:)?\d{1,2}:\d{2})\s+(\S.*)$/;
+// Screen-reader labels YouTube copies along with each timestamp: "4 seconds", "1 minute, 2 seconds".
+const SPOKEN_TIME_RE = /^\d+\s+(?:hours?|minutes?|seconds?)(?:,?\s+\d+\s+(?:hours?|minutes?|seconds?))*$/i;
+// Sound notes such as [Music] or [Applause] on their own.
+const SOUND_ONLY_RE = /^[[(][^\])]*[\])]$/;
+
+const MAX_GAP = 8; // a line never runs longer than this into a silence before the next one
+
+function stampSeconds(m) {
+  return (m[1] ? Number(m[1]) * 3600 : 0) + Number(m[2]) * 60 + Number(m[3]);
+}
+
+/** About how long the words take to say: 2.5 words a second, between 2 and MAX_GAP seconds. */
+function speakingTime(text) {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.min(MAX_GAP, Math.max(2, words / 2.5 + 0.5));
+}
+
+/**
+ * Parse a transcript copied from YouTube's "Show transcript" panel: each timestamp
+ * ("0:04", "1:02:03") starts a line, and the words follow on the same or next lines.
+ * Only start times are given, so a line ends where the next one starts (or after
+ * about the time its words take to say, if a long silence follows).
+ * @returns {Cue[]}
+ */
+export function parseTranscript(raw) {
+  const lines = normalise(raw).split('\n').map((l) => l.trim()).filter(Boolean);
+  /** @type {{start:number, parts:string[]}[]} */
+  const segs = [];
+  for (const line of lines) {
+    let m = STAMP_RE.exec(line);
+    if (m) { segs.push({ start: stampSeconds(m), parts: [] }); continue; }
+    m = STAMP_INLINE_RE.exec(line);
+    if (m) { segs.push({ start: stampSeconds(STAMP_RE.exec(m[1])), parts: [m[2]] }); continue; }
+    if (!segs.length) continue; // headings before the first timestamp
+    if (SPOKEN_TIME_RE.test(line)) continue;
+    segs[segs.length - 1].parts.push(line);
+  }
+  const texts = segs.map((s) => ({
+    start: s.start,
+    text: cleanText(s.parts.filter((p) => !SOUND_ONLY_RE.test(p)).join('\n')),
+  })).filter((s) => s.text);
+  texts.sort((a, b) => a.start - b.start);
+  /** @type {Cue[]} */
+  const cues = [];
+  texts.forEach((s) => {
+    const prev = cues[cues.length - 1];
+    if (prev && prev.start === s.start) { prev.text += ` ${s.text}`; return; }
+    cues.push({ id: '', start: s.start, end: 0, text: s.text });
+  });
+  cues.forEach((c, i) => {
+    const next = cues[i + 1];
+    const natural = c.start + speakingTime(c.text);
+    c.end = next ? (next.start - c.start <= MAX_GAP ? next.start : natural) : natural;
+    c.id = `c${i + 1}`;
+  });
+  return cues;
+}
+
+/**
+ * Text pasted into the transcript box: a YouTube transcript, or the text of an
+ * SRT/VTT file pasted instead of chosen.
+ */
+export function parsePastedSubtitles(text) {
+  const cues = /-->/.test(text) ? parseSubtitles(text) : parseTranscript(text);
+  if (!cues.length) throw new Error('No timed lines were found in the pasted text. Copy the whole transcript from YouTube, including the times such as 0:04.');
+  return cues;
+}

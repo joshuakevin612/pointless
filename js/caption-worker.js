@@ -2,11 +2,15 @@
 // The audio arrives as 16 kHz mono samples and never leaves this device. Only the model
 // files are downloaded, once, and the browser keeps them for next time.
 //
-// Messages in:  { type: 'start', audio: Float32Array }
+// Messages in:  { type: 'start', audio: Float32Array }      a whole file
+//               { type: 'load' }                             live mode: get the model ready
+//               { type: 'window', id, audio, start }         live mode: one window, start in seconds
 // Messages out: { type: 'stage', stage: 'library' | 'model' | 'transcribe', device? }
 //               { type: 'download', loaded, total }        model download, in bytes
 //               { type: 'progress', done, total }           seconds of audio handled
 //               { type: 'done', chunks, device }            chunks: [{ timestamp: [s, e], text }]
+//               { type: 'ready', device }                   live mode: model loaded
+//               { type: 'window-done', id, chunks }         live mode: chunks in video seconds
 //               { type: 'error', stage, name, message }
 import { planWindows, isSilent, SAMPLE_RATE } from './captions.js';
 
@@ -48,7 +52,7 @@ async function loadModel(lib) {
   return { asr, device: 'wasm' };
 }
 
-async function run(audio) {
+async function prepare() {
   stage = 'library';
   post({ type: 'stage', stage });
   const lib = await import(LIBRARY_URL);
@@ -57,7 +61,26 @@ async function run(audio) {
 
   stage = 'model';
   post({ type: 'stage', stage });
-  const { asr, device } = await loadModel(lib);
+  return loadModel(lib);
+}
+
+/** Whisper on one window of at most 30 s; times come back shifted by `offset` and capped at `windowEnd`. */
+async function transcribe(asr, audio, offset, windowEnd) {
+  const out = await asr(audio, { return_timestamps: true });
+  return (out.chunks || [{ timestamp: [0, null], text: out.text }]).map((c) => {
+    const [s, e] = c.timestamp || [];
+    return {
+      timestamp: [
+        Number.isFinite(s) ? Math.min(offset + s, windowEnd) : null,
+        Number.isFinite(e) ? Math.min(offset + e, windowEnd) : windowEnd,
+      ],
+      text: c.text,
+    };
+  });
+}
+
+async function run(audio) {
+  const { asr, device } = await prepare();
 
   stage = 'transcribe';
   post({ type: 'stage', stage, device });
@@ -67,25 +90,29 @@ async function run(audio) {
   for (const w of planWindows(audio)) {
     const offset = w.start / SAMPLE_RATE;
     const windowEnd = w.end / SAMPLE_RATE;
-    if (!isSilent(audio, w.start, w.end)) {
-      const out = await asr(audio.subarray(w.start, w.end), { return_timestamps: true });
-      for (const c of out.chunks || [{ timestamp: [0, null], text: out.text }]) {
-        const [s, e] = c.timestamp || [];
-        chunks.push({
-          timestamp: [
-            Number.isFinite(s) ? Math.min(offset + s, windowEnd) : null,
-            Number.isFinite(e) ? Math.min(offset + e, windowEnd) : windowEnd,
-          ],
-          text: c.text,
-        });
-      }
-    }
+    if (!isSilent(audio, w.start, w.end)) chunks.push(...await transcribe(asr, audio.subarray(w.start, w.end), offset, windowEnd));
     post({ type: 'progress', done: windowEnd, total });
   }
   post({ type: 'done', chunks, device });
 }
 
+const fail = (err) => post({ type: 'error', stage, name: err?.name || 'Error', message: String(err?.message || err) });
+
+// Live mode: windows arrive while the video plays and are handled one at a time, in order.
+let live = null; // Promise of { asr, device }
+let queue = Promise.resolve();
+
 self.onmessage = (e) => {
-  if (e.data?.type !== 'start') return;
-  run(e.data.audio).catch((err) => post({ type: 'error', stage, name: err?.name || 'Error', message: String(err?.message || err) }));
+  const m = e.data || {};
+  if (m.type === 'start') run(m.audio).catch(fail);
+  else if (m.type === 'load') {
+    live = prepare();
+    live.then(({ device }) => { stage = 'transcribe'; post({ type: 'ready', device }); }, fail);
+  } else if (m.type === 'window' && live) {
+    queue = queue.then(async () => {
+      const { asr } = await live;
+      const chunks = await transcribe(asr, m.audio, m.start, m.start + m.audio.length / SAMPLE_RATE);
+      post({ type: 'window-done', id: m.id, chunks });
+    }).catch(fail);
+  }
 };

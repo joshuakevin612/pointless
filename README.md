@@ -44,26 +44,27 @@ Two people use Pointless: a **helper** who can see the video (a teacher or
 classmate) and a **student** who listens. The helper does steps 1, 2 and 5; the
 student does steps 3 and 4.
 
-1. **Add a lecture** (helper): open the sample, or choose your own video file (or
-   paste a YouTube link) plus its subtitle file. The subtitle file is the file of
-   words spoken in the video, usually ending in .srt or .vtt; YouTube Studio, Zoom
-   and Panopto can download one. You can also drop the files onto the form, or
-   choose "No video — just use the subtitle file". After adding, the app takes you
-   to step 2.
-
-   **No subtitle file?** Choose a video or audio file on your device and press
-   "Make captions from the video". Pointless turns the speech into captions in your
-   browser with the Whisper speech model. The first time, the browser downloads the
+1. **Add a lecture** (helper): open the sample, or choose a video or audio file on
+   your device, or paste a YouTube link, then press "Add lecture". Pointless
+   listens to it with the Whisper speech model and writes down what is said, in
+   your browser. Nothing is uploaded. The first time, the browser downloads the
    model (about 80 MB, or about 210 MB on computers that can use the graphics chip)
-   and keeps it for next time. Your video never leaves your device. A progress bar
-   shows how far it has got, and you can cancel. The captions are made
-   automatically, so some words may be wrong: check them while you explain. You can
-   download them as a .vtt file. This works for files only, not YouTube links.
+   and keeps it for next time. A progress bar shows how far it has got, and you can
+   cancel. The words are made automatically, so some may be wrong: check them while
+   you explain. You can download them as a .vtt file. After adding, the app takes
+   you to step 2.
+   - **A file** takes a few minutes for a long lecture.
+   - **A YouTube video** plays on the page while Pointless listens, so it takes as
+     long as the video (Chrome or Edge on a computer). The browser asks what to
+     share: choose this tab and turn on "Also share tab audio". You can press
+     "Finish now" at any time; parts that were not played get no words.
 
-   **YouTube link with no subtitle file?** Paste YouTube's own transcript instead.
-   On youtube.com, open the video's description, press "Show transcript", select
-   the whole list of times and words, copy it, and paste it into the box on the
-   form. Most videos have one, even if YouTube made the words automatically.
+   **Already have a subtitle file?** Open that dropdown on the form and choose it
+   (.srt or .vtt; Zoom, Panopto and YouTube Studio can download one). Pointless then
+   uses it and doesn't listen. For a YouTube video you can instead paste YouTube's
+   own transcript: on youtube.com, open the description, press "Show transcript",
+   copy the whole list of times and words, and paste it. With no video at all,
+   choose "No video, only a subtitle file". You can also drop files onto the form.
 2. **Explain (for the helper)**: step through each unclear moment. The video pauses
    at the estimated moment the phrase is said, and the line is shown with the words
    to explain marked. Type what was meant and press Ctrl+Enter, or choose "Not
@@ -130,12 +131,15 @@ what is and is not found.
   two" counts as named. Helpers can add unclear moments by hand. The rules also produce false
   positives, such as "let's solve **this**:" followed by the equation, which
   helpers skip.
-- **Automatic captions are for files on your device only.** The browser can't read
-  YouTube's sound or its subtitles (that needs an API key or a server), so for a
-  YouTube link you choose a subtitle file or paste the transcript by hand. A pasted
+- **YouTube's sound and subtitles can't be read directly** (that needs an API key
+  or a server). For a YouTube link you choose a subtitle file, paste the
+  transcript by hand, or make captions while it plays (below). A pasted
   transcript only has start times, so each line's end is an estimate, and YouTube's
-  automatic words have no punctuation and some mistakes. Videos with no transcript
-  at all still need a subtitle file.
+  automatic words have no punctuation and some mistakes.
+- **Captions made while a YouTube video plays** take as long as the video, need
+  Chrome or Edge on a computer (Firefox and Safari can't share a tab's sound), and
+  only cover the parts that were played. Line times follow the player's clock, so
+  they can be off by a fraction of a second.
 - **Automatic captions make mistakes**, especially with maths symbols, names and
   noisy rooms. Timing is per line. They need a recent Chrome, Edge or Firefox, an
   internet connection the first time, and enough memory to hold the whole sound

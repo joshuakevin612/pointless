@@ -82,64 +82,63 @@
 
     <form id="load-form" class="card drop-zone" novalidate>
       <h2>Use your own lecture</h2>
-      <p class="hint">Your video and subtitles never leave your device. You can also drop a video and a subtitle file onto this box.</p>
+      <p class="hint">Pointless listens to the lecture, writes down what is said, and finds the unclear moments. It all happens in your browser: nothing is uploaded. You can also drop a video file onto this box.</p>
 
       <fieldset>
         <legend>Video</legend>
-        <div class="radio"><input type="radio" name="vsrc" id="vsrc-file" value="file" checked><label for="vsrc-file">Video file on this device</label></div>
+        <div class="radio"><input type="radio" name="vsrc" id="vsrc-file" value="file" checked><label for="vsrc-file">Video or audio file on this device</label></div>
         <div class="radio"><input type="radio" name="vsrc" id="vsrc-yt" value="youtube"><label for="vsrc-yt">YouTube link</label></div>
-        <div class="radio"><input type="radio" name="vsrc" id="vsrc-none" value="none"><label for="vsrc-none">No video — just use the subtitle file</label></div>
+        <div class="radio"><input type="radio" name="vsrc" id="vsrc-none" value="none"><label for="vsrc-none">No video, only a subtitle file</label></div>
 
         <div class="field" id="field-video">
           <label for="video-input">Video or audio file (MP4, WebM, MP3 or WAV)</label>
-          <input id="video-input" type="file" accept="video/*,audio/*">
+          <input id="video-input" type="file" accept="video/*,audio/*" aria-describedby="video-hint">
+          <p id="video-hint" class="hint">Pointless reads the sound from the file. A long lecture takes a few minutes.</p>
         </div>
         <div class="field" id="field-yt" hidden>
           <label for="yt-input">YouTube link</label>
           <input id="yt-input" type="url" inputmode="url" autocomplete="off" aria-describedby="yt-hint" placeholder="https://www.youtube.com/watch?v=…">
-          <p id="yt-hint" class="hint">The video plays from YouTube, so YouTube receives the video id. Some owners block embedding.</p>
-        </div>
-        <div class="field" id="field-transcript" hidden>
-          <label for="transcript-input">YouTube transcript (paste it here)</label>
-          <textarea id="transcript-input" rows="6" spellcheck="false" aria-describedby="transcript-hint"></textarea>
-          <div id="transcript-hint" class="hint">
-            <p>No subtitle file? Copy the words from YouTube instead:</p>
-            <ol>
-              <li>Open the video on youtube.com and show the full description under it.</li>
-              <li>Press <strong>Show transcript</strong>. A list of times and words opens.</li>
-              <li>Select the whole list, from the first time to the last line, and copy it.</li>
-              <li>Paste it into this box. Keep the times, such as 0:04.</li>
-            </ol>
-            <p>Most videos have this, even when the words were made automatically by YouTube. If a subtitle file is chosen below, the file is used instead.</p>
-          </div>
+          <p id="yt-hint" class="hint">The video plays here while Pointless listens, so it takes as long as the video. The browser asks what to share: choose this tab and turn on “Also share tab audio”. Needs Chrome or Edge on a computer. Some owners block playing their videos on other sites.</p>
         </div>
       </fieldset>
 
       <div class="field">
-        <label for="subs-input">Subtitle file (.srt or .vtt)</label>
-        <input id="subs-input" type="file" accept=".srt,.vtt,text/vtt" aria-describedby="subs-hint">
-        <p id="subs-hint" class="hint">This is the file of words spoken in the video, with their times. Its name usually ends in .srt or .vtt. YouTube Studio, Zoom and Panopto can download one for your recording. Pointless reads it to find the unclear moments.</p>
-      </div>
-      <div id="auto-captions" class="auto-captions">
-        <h3>No subtitle file?</h3>
-        <p>Pointless can make captions from the sound of your video or audio file. It takes a few minutes for a long lecture. English only.</p>
-        <p class="hint">The first time, your browser downloads the Whisper speech model (80 to 210 MB, depending on your computer) and keeps it for next time. Your video stays on your device: its sound is turned into text here, in your browser.</p>
-        <p class="button-row">
-          <button type="button" id="make-captions">Make captions from the video</button>
-          <button type="button" id="cancel-captions" class="button-quiet" hidden>Cancel</button>
-        </p>
-        <div id="caption-progress" class="caption-progress" hidden>
-          <p id="caption-stage" class="progress"></p>
-          <progress id="caption-bar" aria-labelledby="caption-stage" max="100"></progress>
-          <p id="caption-detail" class="hint"></p>
-        </div>
-      </div>
-      <div class="field">
         <label for="title-input">Lecture title (optional)</label>
         <input id="title-input" type="text" autocomplete="off">
       </div>
+
+      <details id="subs-details" class="subs-details">
+        <summary>Already have a subtitle file?</summary>
+        <p class="hint">Then Pointless uses it and doesn’t need to listen. A subtitle file holds the words spoken, with their times; its name ends in .srt or .vtt. Zoom, Panopto and YouTube Studio can download one.</p>
+        <div class="field">
+          <label for="subs-input">Subtitle file (.srt or .vtt)</label>
+          <input id="subs-input" type="file" accept=".srt,.vtt,text/vtt">
+        </div>
+        <div class="field" id="field-transcript" hidden>
+          <label for="transcript-input">Or paste the transcript from YouTube</label>
+          <textarea id="transcript-input" rows="5" spellcheck="false" aria-describedby="transcript-hint"></textarea>
+          <p id="transcript-hint" class="hint">On youtube.com, open the video’s description and press <strong>Show transcript</strong>. Select the whole list of times and words, copy it and paste it here. Keep the times, such as 0:04.</p>
+        </div>
+      </details>
+
+      <p id="whisper-note" class="hint">The first time Pointless listens, your browser downloads the Whisper speech model (80 to 210 MB) and keeps it for next time. English only. The words are made automatically, so some may be wrong.</p>
       <p id="load-error" class="error" hidden></p>
-      <p class="button-row"><button type="submit" class="button-primary">Add lecture and find unclear moments</button></p>
+      <p class="button-row">
+        <button type="submit" id="load-submit" class="button-primary">Add lecture</button>
+        <button type="button" id="cancel-captions" class="button-quiet" hidden>Cancel</button>
+      </p>
+
+      <div id="caption-progress" class="caption-progress" hidden>
+        <div id="live-player" class="media" hidden></div>
+        <p id="caption-stage" class="progress"></p>
+        <progress id="caption-bar" aria-labelledby="caption-stage" max="100"></progress>
+        <p id="caption-detail" class="hint"></p>
+        <p id="live-warning" class="error" hidden></p>
+        <p id="live-controls" class="button-row" hidden>
+          <button type="button" id="live-play">Play the video</button>
+          <button type="button" id="live-finish" class="button-primary">Finish now</button>
+        </p>
+      </div>
     </form>
 
     <div class="card">

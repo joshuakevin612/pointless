@@ -163,3 +163,75 @@ export function friendlyError(err, stage) {
   }
   return `Captions could not be made. ${msg || 'Something went wrong.'}`.trim();
 }
+
+/**
+ * Live captions for a video that plays somewhere we can't read (a YouTube embed): the page
+ * records the tab's sound in small blocks and tags each block with the player's clock.
+ * This turns that stream into windows of at most `maxSec` seconds, each with the video
+ * time it starts at, ready for Whisper.
+ *
+ * A block is kept only while the video is really moving forward at normal speed, so
+ * paused video, buffering, ads (the clock stands still) and seeks (the clock jumps) are
+ * left out. Each unbroken stretch of playing is a "run"; a run is cut into windows at
+ * quiet moments, like planWindows, as soon as it is long enough.
+ *
+ * @param {{onWindow:(w:{start:number, audio:Float32Array})=>void, sampleRate?:number,
+ *          maxSec?:number, tolerance?:number, latency?:number}} opts
+ *   start is in video seconds. latency: how far the recorded sound lags the clock.
+ */
+export function createLiveTimeline({ onWindow, sampleRate = SAMPLE_RATE, maxSec = 30, tolerance = 1, latency = 0.1 }) {
+  const maxLen = Math.floor(maxSec * sampleRate);
+  let run = null; // { videoStart, buf: Float32Array, len }
+  let prevTime = null;
+  let recorded = 0; // seconds kept
+
+  function emit(audio, start) {
+    if (audio.length >= sampleRate * 0.3) onWindow({ start, audio });
+  }
+
+  function append(block) {
+    if (run.len + block.length > run.buf.length) {
+      const bigger = new Float32Array(Math.max(run.buf.length * 2, run.len + block.length));
+      bigger.set(run.buf.subarray(0, run.len));
+      run.buf = bigger;
+    }
+    run.buf.set(block, run.len);
+    run.len += block.length;
+    // Cut off a window once there is more than one window's worth.
+    while (run.len > maxLen) {
+      const [first] = planWindows(run.buf.subarray(0, run.len), { sampleRate, maxSec });
+      emit(run.buf.slice(first.start, first.end), run.videoStart);
+      run.buf.copyWithin(0, first.end, run.len);
+      run.len -= first.end;
+      run.videoStart += first.end / sampleRate;
+    }
+  }
+
+  function close() {
+    if (run) emit(run.buf.slice(0, run.len), run.videoStart);
+    run = null;
+  }
+
+  return {
+    /** @param {Float32Array} block @param {number} videoTime player clock when the block arrived */
+    push(block, videoTime, playing) {
+      const dur = block.length / sampleRate;
+      if (!playing || !Number.isFinite(videoTime)) { close(); prevTime = null; return false; }
+      const step = prevTime === null ? null : videoTime - prevTime;
+      prevTime = videoTime;
+      // First block after a break, clock standing still (ad, buffering), or a jump (seek).
+      if (step === null || step < dur * 0.4 || step > dur + tolerance) { close(); return false; }
+      if (run) {
+        const expected = run.videoStart + (run.len + block.length) / sampleRate + latency;
+        if (Math.abs(videoTime - expected) > tolerance) close();
+      }
+      if (!run) run = { videoStart: Math.max(0, videoTime - dur - latency), buf: new Float32Array(maxLen + block.length * 4), len: 0 };
+      append(block);
+      recorded += dur;
+      return true;
+    },
+    /** Send what is left of the current run. */
+    flush: close,
+    get recorded() { return recorded; },
+  };
+}

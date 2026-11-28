@@ -163,9 +163,9 @@ textarea { resize: vertical; }
 .error::before { content: "Error: "; }
 .progress { font-weight: 700; margin: 0; }
 .drop-zone.dragging { outline: 0.25rem dashed var(--accent); outline-offset: 0.3rem; }
-.auto-captions { margin: 1.1rem 0 0; padding: 0.9rem 0 0; border-top: 0.0625rem solid var(--edge); min-width: 0; }
-.auto-captions h3 { font-size: 1.15rem; margin: 0 0 0.3rem; }
-.auto-captions p { margin: 0.3rem 0 0; }
+.subs-details { margin: 1.1rem 0 0; padding: 0.4rem 0 0; border-top: 0.0625rem solid var(--edge); min-width: 0; }
+.subs-details summary { font-size: 1.05rem; }
+.subs-details > p { margin: 0.3rem 0 0; }
 .caption-progress { margin: 0.8rem 0 0; display: grid; gap: 0.35rem; min-width: 0; }
 .caption-progress progress { width: 100%; max-width: 40rem; height: 1.25rem; accent-color: var(--accent); }
 
@@ -209,6 +209,10 @@ mark { background: var(--mark-bg); color: var(--mark-text); padding: 0 0.15em; b
 .shortcuts dd { margin: 0; }
 kbd { font-family: ui-monospace, Consolas, monospace; border: 0.1rem solid var(--control); border-bottom-width: 0.22rem; border-radius: 0.3rem; padding: 0 0.4rem; background: var(--bg); }
 details summary { cursor: pointer; font-weight: 800; font-size: 1.15rem; min-height: 2.75rem; display: flex; align-items: center; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: ""; flex: none; width: 0.5em; height: 0.5em; margin: 0 0.6em 0 0.1em; border: solid currentColor; border-width: 0 0.16em 0.16em 0; transform: rotate(-45deg); transition: transform 0.15s; }
+details[open] > summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { details summary::before { transition: none; } }
 
 /* ---------- practice ---------- */
 .problem .equation { font-size: 1.8rem; font-weight: 800; margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
@@ -237,7 +241,7 @@ details summary { cursor: pointer; font-weight: 800; font-size: 1.15rem; min-hei
   .clar-panel::before { background: Highlight; }
   .page-intro { border-color: CanvasText; border-left-color: Highlight; }
   .empty-state { border-color: CanvasText; }
-  .auto-captions { border-top-color: CanvasText; }
+  .subs-details { border-top-color: CanvasText; }
   .caption-progress progress { border: 0.0625rem solid CanvasText; }
 }
 

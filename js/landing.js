@@ -1,5 +1,6 @@
 // Landing page scroll choreography (GSAP + ScrollTrigger).
-// Story: the logo draws itself -> its brackets split into a frame -> a lecturer's sentence
+// Story: "Pointless" and the logo draw themselves -> the logo opens to say "(not really)" ->
+// the tagline -> its brackets split into a frame -> a lecturer's sentence
 // arrives -> the words that need eyes get flagged -> the brackets' contents open inside the
 // sentence -> how it works (horizontal) -> playback that waits -> promises -> try it.
 //
@@ -35,19 +36,46 @@
     return () => document.documentElement.classList.remove('motion');
   });
 
-  /* ---------- 1. Page load: the logo draws itself (the one non-scroll moment) ---------- */
+  /* ---------- 1. Page load: "Pointless", then the logo opens to say "(not really)" ---------- */
+  // The one non-scroll moment. The name arrives and the logo draws itself; then the sound
+  // and the point shrink away, the brackets move apart, and "not really" opens between
+  // them. Then the tagline. Scrolling before it ends jumps straight to the end.
   function intro() {
+    const parenL = $('.paren-l');
+    const parenR = $('.paren-r');
+    const mark = $('.mark');
+    const text = $('.mark-text-in');
+    // how far each bracket moves out so "not really" fits between them, with a little air
+    const spread = () => {
+      const inner = mark.offsetWidth - 2 * parenL.getBoundingClientRect().width;
+      const need = text.offsetWidth + text.offsetHeight * 0.9;
+      return Math.max(0, (need - inner) / 2);
+    };
+
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.from('.hero-name-in', { yPercent: 40, opacity: 0, duration: 0.9 }, 0);
     $$('.paren path').forEach((p) => {
       const len = p.getTotalLength();
       gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
-      tl.to(p, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, 0);
+      tl.to(p, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, 0.3);
     });
-    tl.from('.dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2.5)' }, 0.25)
-      .from('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.7, stagger: { each: 0.05, from: 'center' } }, 0.45)
-      .from('.intro-title .word', { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.7)
-      .from('.intro-sub', { y: 16, opacity: 0, duration: 0.8 }, 1.15)
-      .from('.scroll-cue', { opacity: 0, duration: 0.6 }, 1.5);
+    tl.from('.dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2.5)' }, 0.55)
+      .from('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.7, stagger: { each: 0.05, from: 'center' } }, 0.75);
+
+    // the logo opens: sound and point out, brackets apart, "not really" in
+    tl.addLabel('open', 2.4)
+      .to('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.45, ease: 'power2.in', stagger: { each: 0.03, from: 'edges' } }, 'open')
+      .to('.dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.35, ease: 'power2.in' }, 'open+=0.3')
+      .to(parenL, { x: () => -spread(), duration: 0.8, ease: 'power3.inOut' }, 'open+=0.45')
+      .to(parenR, { x: () => spread(), duration: 0.8, ease: 'power3.inOut' }, 'open+=0.45')
+      .fromTo(text, { opacity: 0, clipPath: 'inset(0 50% 0 50%)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0%)', duration: 0.8, ease: 'power3.inOut' }, 'open+=0.6')
+      .from('.intro-title .word', { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.08 }, 'open+=1.5')
+      .from('.scroll-cue', { opacity: 0, duration: 0.6 }, 'open+=2.3');
+
+    // The scroll scene moves the same brackets, so let the intro finish first.
+    const finish = () => { if (tl.progress() < 1) tl.progress(1); };
+    window.addEventListener('scroll', finish, { once: true, passive: true });
+    window.addEventListener('keydown', finish, { once: true });
   }
 
   /* ---------- 2. The scene: brackets become a frame, the sentence gets repaired ---------- */
@@ -82,12 +110,13 @@
     });
 
     // the logo opens: the sound and the point fade, the brackets slide to the edges of the screen
-    tl.to('.intro', { opacity: 0, y: -50, duration: 1 }, 0)
+    tl.to(['.hero-name', '.intro'], { opacity: 0, y: -50, duration: 1 }, 0)
+      .to('.mark-text', { opacity: 0, duration: 0.6 }, 0)
       .to('.bars', { opacity: 0, scale: 0.4, duration: 0.9 }, 0)
       .to('.mark', { y: () => window.innerHeight / 2 - (mark.offsetTop + mark.offsetHeight / 2), duration: 1.4 }, 0.1)
       .to(parenL, { x: () => toLeft(), scale: () => frameScale(), duration: 1.4 }, 0.1)
       .to(parenR, { x: () => toRight(), scale: () => frameScale(), duration: 1.4 }, 0.1)
-      .to('.paren path', { stroke: '#4d4d4d', duration: 1 }, 0.5);
+      .to('.paren path', { stroke: '#5a5852', duration: 1 }, 0.5);
 
     // the lecturer speaks, word by word
     tl.to('.sentence .w', { opacity: 1, y: 0, stagger: 0.22, duration: 0.5, ease: 'power3.out' }, 1.5)
@@ -102,7 +131,7 @@
 
     // the brackets' contents open inside the sentence
     tl.to('.q', { scale: 0, duration: 0.3 }, '+=0.6')
-      .to('.paren path', { stroke: '#7a7a7a', duration: 0.8 }, '<')
+      .to('.paren path', { stroke: '#8a867d', duration: 0.8 }, '<')
       .to('.ins', { width: 'auto', duration: 1.3, stagger: 0.6 }, '<0.1')
       .to('.ul', { opacity: 0, duration: 0.5 }, '<')
       .to('.sentence .w:not(.flag)', { opacity: 1, duration: 0.6 }, '<')
@@ -165,7 +194,7 @@
         // pause: the playhead stops on the tick and the clarification appears
         .to('.ro-play', { opacity: 0, y: -14, duration: 0.25, ease: 'power2.out' })
         .to(`.ro-${i + 1}`, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, '<0.1')
-        .to(ticks[i], { scale: 1.8, background: '#ffffff', duration: 0.25, ease: 'power2.out' }, '<')
+        .to(ticks[i], { scale: 1.8, background: '#f3dfa2', duration: 0.25, ease: 'power2.out' }, '<')
         .to({}, { duration: 0.9 }) // hold while it is "spoken"
         .to(`.ro-${i + 1}`, { opacity: 0, y: -14, duration: 0.25, ease: 'power2.in' })
         .to(ticks[i], { scale: 1, duration: 0.25 }, '<')

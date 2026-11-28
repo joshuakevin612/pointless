@@ -1,25 +1,30 @@
 /* Pointless app styles.
-   Brand: the logo is a point between brackets, giving off sound. The landing page and
-   brand guide are black; the app is white with black text, so long working sessions
-   read like a printed page. Helper-added words are shown inverted (white on black),
-   which is the logo's bracket turned into type.
-   Contrast: black on white 21:1, grey #4d4d4d on white 8.5:1, every text pairing >= 7:1.
-   Theme: white by default. "Black" (and "Follow my device" on a dark device) inverts it. */
+   Brand: the logo is a point between brackets, giving off sound. Colours follow a soft,
+   printed-paper palette: warm paper (#F1EFE9) and charcoal (#282828) instead of pure white
+   and black, with sand panels. The landing page is charcoal; the app is
+   paper with charcoal text, so long working sessions read like a printed page.
+   Helper-added words sit on an Ochre Wash (#F3DFA2), like a highlighter pen on paper.
+   Contrast: every text pairing >= 7:1 (charcoal on paper 12.8:1, on ochre 11.2:1).
+   Theme: paper by default. "Dark" (and "Follow my device" on a dark device) switches to charcoal. */
 
 :root {
-  --black: #000000;
-  --white: #ffffff;
-  --bg: #ffffff; --surface: #ffffff; --text: #000000; --muted: #4d4d4d; --edge: #d4d4d4;
-  --soft: #f4f4f4;            /* quiet shaded panels, e.g. the no-lecture card */
-  --control: #4d4d4d;         /* edges of things you can operate: 8.5:1 */
-  --accent: #000000;          /* primary buttons, links, selected step */
-  --accent-text: #ffffff;
-  --mark-bg: #000000;
-  --mark-text: #ffffff;
-  --focus: #000000;
-  --focus-halo: #ffffff;
-  --error: #a3000b;           /* 8.2:1 on white */
-  --ok: #0a5c2e;              /* 8.1:1 on white */
+  --charcoal: #282828;
+  --paper: #f1efe9;
+  --ochre: #f3dfa2;
+  --bg: #f1efe9; --surface: #f7f5f2; --text: #282828; --muted: #4a4844; --edge: #c1bdb3;
+  --soft: #e7e5dd;            /* quiet sand panels, e.g. the no-lecture card: muted 7.2:1 */
+  --control: #4a4844;         /* edges of things you can operate */
+  --accent: #282828;          /* primary buttons, links, selected step */
+  --accent-text: #f1efe9;
+  --mark-bg: #f3dfa2;         /* Ochre Wash highlighter */
+  --mark-text: #282828;
+  --focus: #282828;
+  --focus-halo: #f7f5f2;
+  --error: #8f1d10;           /* 7.1:1 on sand, 7.8:1 on paper */
+  --ok: #174d2b;              /* >= 7:1 on sand and paper */
+  --stage-bg: #1f1f1f;        /* video and caption box, both themes */
+  --stage-text: #f1efe9;
+  --stage-muted: #bdb8ad;
   --radius: 0.85rem;
   --radius-sm: 0.6rem;
   --gap: 1.25rem;
@@ -28,16 +33,16 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #000000; --surface: #000000; --text: #ffffff; --muted: #a3a3a3; --edge: #2a2a2a; --soft: #111111;
-  --control: #a3a3a3; --accent: #ffffff; --accent-text: #000000; --mark-bg: #ffffff; --mark-text: #000000;
-  --focus: #ffffff; --focus-halo: #000000; --error: #ff9a8f; --ok: #7edda4;
+  --bg: #282828; --surface: #282828; --text: #f1efe9; --muted: #bdb8ad; --edge: #45433f; --soft: #1f1f1f;
+  --control: #bdb8ad; --accent: #f1efe9; --accent-text: #282828;
+  --focus: #f1efe9; --focus-halo: #282828; --error: #ff9a8f; --ok: #7edda4;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --bg: #000000; --surface: #000000; --text: #ffffff; --muted: #a3a3a3; --edge: #2a2a2a; --soft: #111111;
-    --control: #a3a3a3; --accent: #ffffff; --accent-text: #000000; --mark-bg: #ffffff; --mark-text: #000000;
-    --focus: #ffffff; --focus-halo: #000000; --error: #ff9a8f; --ok: #7edda4;
+    --bg: #282828; --surface: #282828; --text: #f1efe9; --muted: #bdb8ad; --edge: #45433f; --soft: #1f1f1f;
+    --control: #bdb8ad; --accent: #f1efe9; --accent-text: #282828;
+    --focus: #f1efe9; --focus-halo: #282828; --error: #ff9a8f; --ok: #7edda4;
     color-scheme: dark;
   }
 }
@@ -171,16 +176,16 @@ textarea { resize: vertical; }
 
 /* ---------- stage ---------- */
 .stage { display: grid; gap: 0.75rem; min-width: 0; }
-.media { background: #000; border-radius: var(--radius); aspect-ratio: 16 / 9; overflow: hidden; display: grid; border: 0.0625rem solid var(--edge); }
+.media { background: var(--stage-bg); border-radius: var(--radius); aspect-ratio: 16 / 9; overflow: hidden; display: grid; border: 0.0625rem solid var(--edge); }
 .media video, .media iframe, .media > div { width: 100%; height: 100%; border: 0; display: block; }
-.no-video { color: #ffffff; background: #000000; display: grid; place-content: center; text-align: center; padding: 1rem; gap: 0.2rem; }
+.no-video { color: var(--stage-text); background: var(--stage-bg); display: grid; place-content: center; text-align: center; padding: 1rem; gap: 0.2rem; }
 .no-video p { margin: 0.2rem 0; }
-.caption-box { background: #000000; color: #ffffff; border-radius: var(--radius); padding: 0.75rem 1rem; min-height: 4.8rem; border: 0.0625rem solid var(--edge); }
-.caption-label { margin: 0; font-size: 0.9rem; font-weight: 600; color: #a3a3a3; }
+.caption-box { background: var(--stage-bg); color: var(--stage-text); border-radius: var(--radius); padding: 0.75rem 1rem; min-height: 4.8rem; border: 0.0625rem solid var(--edge); }
+.caption-label { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--stage-muted); }
 .caption { margin: 0.2rem 0 0; font-size: 1.3rem; line-height: 1.5; }
 .caption-large .caption { font-size: 1.6rem; }
 .caption-huge .caption { font-size: 2.1rem; }
-.caption .added { background: #ffffff; color: #000000; }
+.caption .added { background: var(--ochre); color: var(--charcoal); }
 
 mark { background: var(--mark-bg); color: var(--mark-text); padding: 0 0.15em; border-radius: 0.2em; font-weight: 700; }
 

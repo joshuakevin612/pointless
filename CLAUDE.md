@@ -10,7 +10,7 @@ Pointless is an accessibility tool. Lecturers say things like "take this, move i
 
 It is a static site with no build step and no dependencies.
 
-- Serve: `npm start` (`python -m http.server 8000`), then open `/app.html` (the app) or `/index.html` (landing page). Opening files from `file://` breaks the ES modules. `.claude/launch.json` defines the `pointless` preview server.
+- Serve: `npm start` (`python -m http.server 8000`), then open `/app.html` (the app) , `/index.html` (landing page) or `/about.html` (how it works and limits, for users). Opening files from `file://` breaks the ES modules. `.claude/launch.json` defines the `pointless` preview server.
 - All tests: `npm test` (`node --test`, Node 18+, files in `tests/`).
 - One file: `node --test tests/detect.test.js`
 - One test by name: `node --test --test-name-pattern="pause" tests/schedule-export.test.js`
@@ -37,7 +37,7 @@ Tests import the pure modules directly. DOM views, players and speech have no au
 
 ## Conventions
 
-- **User-facing wording is deliberately plain.** The code uses older internal names: `repair` = the Explain step, `learn` = Listen, `flag` = unclear moment, `clar`/clarification = explanation, `dismissed` = skipped, `repaired` = with explanations. Keep code identifiers, ids, hashes and CSS classes as they are, but never show the old terms to users. `brand.html` documents the visual and voice guidelines.
+- **User-facing wording is deliberately plain.** The code uses older internal names: `repair` = the Explain step, `learn` = Listen, `flag` = unclear moment, `clar`/clarification = explanation, `dismissed` = skipped, `repaired` = with explanations. Keep code identifiers, ids, hashes and CSS classes as they are, but never show the old terms to users.
 - **Every page opens with an intro banner** (`#page-intro`, filled from `ROUTES[*].intro`) saying who the page is for and what to do there. Add one for any new page.
 - **Accessibility comes first:**
   - Status changes go through `announce()` (`js/announce.js`, polite or assertive live regions).

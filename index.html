@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pointless: lectures you can follow without seeing the screen</title>
 <meta name="description" content="Pointless lets a sighted helper name what a lecturer points at, so blind and low-vision students can follow recorded lectures by ear.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#282828">
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +16,9 @@
 <a class="skip" href="#story">Skip to content</a>
 
 <header class="topbar">
-  <a class="topbar-logo" href="index.html" aria-label="Pointless home">
+  <a class="topbar-logo" href="index.html" aria-label="Pointless (not really), home">
     <svg viewBox="208 236 608 360" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M332 385v60M382 345v140M432 370v90M592 370v90M642 345v140M692 385v60" stroke-width="20"/></g><circle cx="512" cy="415" r="32" fill="currentColor"/></svg>
-    <span>Pointless</span>
+    <span>Pointless <span class="not-really">(not really)</span></span>
   </a>
   <a class="topbar-cta" href="app.html">Open the app</a>
   <div class="progress" aria-hidden="true"><span></span></div>
@@ -30,6 +30,8 @@
   <section class="scene" id="scene" aria-labelledby="hero-title">
     <div class="scene-stage">
 
+      <h1 id="hero-title" class="hero-name"><span class="hero-name-in">Pointless</span><span class="visually-hidden"> (not really)</span></h1>
+
       <div class="mark" aria-hidden="true">
         <svg class="paren paren-l" viewBox="226 246 160 338"><path d="M352 268C276 330 262 378 262 415s14 85 90 147"/></svg>
         <svg class="bars" viewBox="290 320 444 190">
@@ -37,12 +39,12 @@
           <circle class="dot" cx="512" cy="415" r="30"/>
           <g class="bars-r"><path d="M567 397v36"/><path d="M592 370v90"/><path d="M617 330v170"/><path d="M642 345v140"/><path d="M667 360v110"/><path d="M692 385v60"/><path d="M717 405v20"/></g>
         </svg>
+        <span class="mark-text"><span class="mark-text-in">not really</span></span>
         <svg class="paren paren-r" viewBox="638 246 160 338"><path d="M672 268c76 62 90 110 90 147s-14 85-90 147"/></svg>
       </div>
 
       <div class="intro">
-        <h1 id="hero-title" class="intro-title"><span class="word">Every</span> <span class="word">“this”</span> <span class="word">gets</span> <span class="word">a</span> <span class="word">name.</span></h1>
-        <p class="intro-sub">Pointless lets a sighted helper name what a lecturer points at, so blind and low-vision students can follow a recorded lecture by ear.</p>
+        <p class="intro-title"><span class="word">Every</span> <span class="word">“this”</span> <span class="word">gets</span> <span class="word">a</span> <span class="word">name.</span></p>
         <p class="scroll-cue" aria-hidden="true">Scroll</p>
       </div>
 
@@ -143,7 +145,7 @@
 
 <footer class="foot">
   <p>Built for AccessED Hacks. Runs in your browser, with no account. Your videos and subtitles never leave your device.</p>
-  <p><a href="brand.html">Brand and accessibility guide</a> <a href="README.md">How it works, credits and limits</a></p>
+  <p><a href="about.html">How it works and limits</a></p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

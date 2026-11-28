@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works and limits · Pointless</title>
+<meta name="description" content="How Pointless works, step by step, what it keeps private, and an honest list of its limits.">
+<meta name="theme-color" content="#282828">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@200..800&display=swap">
+<style>
+  /* Same palette as the landing page: charcoal, paper, warm grey, Ochre Wash. Every text pairing >= 7:1. */
+  :root { --charcoal: #282828; --paper: #f1efe9; --ochre: #f3dfa2; --grey: #bdb8ad; --line: #45433f;
+    --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { font-size: 112.5%; }
+  body { margin: 0; background: var(--charcoal); color: var(--paper); font-family: var(--font); line-height: 1.6; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+  a { color: var(--paper); text-underline-offset: 0.2em; }
+  :focus-visible { outline: 0.19rem solid var(--paper); outline-offset: 0.25rem; border-radius: 0.2rem; }
+  h1, h2, h3, p { margin: 0; }
+  .skip { position: absolute; left: 1rem; top: -10rem; background: var(--paper); color: var(--charcoal); padding: .6rem 1rem; font-weight: 700; text-decoration: none; }
+  .skip:focus { top: 1rem; }
+  .wrap { max-width: 52rem; margin: 0 auto; padding: 0 clamp(1rem, 5vw, 3rem); }
+  .top { border-bottom: .0625rem solid var(--line); }
+  .top .wrap { max-width: 68rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1rem; padding-top: 1rem; padding-bottom: 1rem; }
+  .home { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; text-decoration: none; }
+  .home svg { width: 2.6rem; height: auto; }
+  .not-really { font-weight: 400; color: var(--grey); white-space: nowrap; }
+
+  main { display: grid; gap: clamp(3rem, 8vh, 5rem); padding: clamp(2.5rem, 8vh, 5rem) 0; }
+  section { display: grid; gap: 1.1rem; }
+  h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 300; letter-spacing: -.04em; line-height: 1.05; }
+  h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 300; letter-spacing: -.03em; line-height: 1.1; }
+  h3 { font-size: 1.2rem; font-weight: 600; }
+  .lead { color: var(--grey); font-size: 1.15rem; }
+  p, li { max-width: 44rem; }
+  .muted { color: var(--grey); }
+  ul, ol { margin: 0; padding-left: 1.4rem; display: grid; gap: .7rem; }
+  ol.steps { list-style: none; padding: 0; counter-reset: step; gap: 1.4rem; }
+  ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .2rem 1rem; }
+  ol.steps > li::before { content: counter(step); grid-row: 1 / span 3; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: .125rem solid var(--grey); border-radius: 50%; font-weight: 700; }
+  ol.steps > li > * { grid-column: 2; }
+  ol.steps ul { margin-top: .5rem; }
+  .who { color: var(--grey); font-weight: 400; }
+  .ins { background: var(--ochre); color: var(--charcoal); padding: 0 .2em; border-radius: .08em; font-weight: 500; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .flagged { text-decoration: underline dashed; text-underline-offset: .25em; }
+  .quote { font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 300; letter-spacing: -.02em; line-height: 1.4; }
+  kbd { font-family: ui-monospace, Consolas, monospace; border: .1rem solid var(--grey); border-bottom-width: .22rem; border-radius: .3rem; padding: 0 .4rem; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  caption { text-align: left; color: var(--grey); padding-bottom: .6rem; }
+  th, td { text-align: left; padding: .65rem .8rem; border-bottom: .0625rem solid var(--line); vertical-align: top; }
+  thead th { font-weight: 600; border-bottom-color: var(--grey); }
+  .limits { list-style: none; padding: 0; gap: 0; border-top: .0625rem solid var(--line); }
+  .limits li { padding: 1rem 0; border-bottom: .0625rem solid var(--line); max-width: none; }
+  .limits strong { display: block; font-weight: 600; }
+  .limits span { color: var(--grey); }
+  .cta { display: inline-flex; align-items: center; min-height: 3rem; padding: .6rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none; background: var(--paper); color: var(--charcoal); justify-self: start; }
+
+  footer { border-top: .0625rem solid var(--line); }
+  footer .wrap { max-width: 68rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; padding-top: 1.5rem; padding-bottom: 2rem; color: var(--grey); }
+  @media (forced-colors: active) { .ins { forced-color-adjust: none; background: Mark; color: MarkText; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="Pointless (not really), home"><svg viewBox="208 236 608 360" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M352 268C276 330 262 378 262 415s14 85 90 147M672 268c76 62 90 110 90 147s-14 85-90 147" stroke-width="44"/><path d="M332 385v60M382 345v140M432 370v90M592 370v90M642 345v140M692 385v60" stroke-width="20"/></g><circle cx="512" cy="415" r="32" fill="currentColor"/></svg><span>Pointless <span class="not-really">(not really)</span></span></a>
+    <a href="app.html">Open the app</a>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section aria-labelledby="page-h">
+    <h1 id="page-h">How it works and limits</h1>
+    <p class="lead">A lecturer says “take this, move it over there, and that cancels.” A blind or low-vision student hears every word but can’t tell what “this”, “there” or “that” mean. Captions don’t help, because they repeat the same vague words.</p>
+    <p>Pointless finds those moments in a lecture’s words. A sighted helper (a teacher or classmate) writes a few words for each one. When the student plays the lecture, it pauses at the end of each of those lines, says the explanation, and carries on.</p>
+    <p class="quote">“Take <span class="flagged">this</span> <span class="ins">[the plus 5]</span>, and move it <span class="flagged">over there</span> <span class="ins">[to the right side, after the 20]</span>.”</p>
+  </section>
+
+  <section aria-labelledby="steps-h">
+    <h2 id="steps-h">How it works</h2>
+    <p class="lead">Two people use Pointless: a helper who can see the video, and a student who listens. The helper does steps 1, 2 and 5. The student does steps 3 and 4.</p>
+    <ol class="steps">
+      <li>
+        <h3>Add a lecture <span class="who">(helper)</span></h3>
+        <p>Open the sample, choose a video or audio file on your device, or paste a YouTube link, then press “Add lecture”. Pointless listens to it with the Whisper speech model and writes down what is said, in your browser. Nothing is uploaded.</p>
+        <ul>
+          <li>The first time, your browser downloads the speech model (about 80 MB, or about 210 MB on computers that can use the graphics chip) and keeps it for next time.</li>
+          <li><strong>A file</strong> takes a few minutes for a long lecture.</li>
+          <li><strong>A YouTube video</strong> plays on the page while Pointless listens, so it takes as long as the video (Chrome or Edge on a computer). When the browser asks what to share, choose this tab and turn on “Also share tab audio”.</li>
+          <li><strong>Already have a subtitle file?</strong> Choose it (.srt or .vtt) and Pointless uses it instead of listening. For YouTube you can also paste the video’s own transcript.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Explain <span class="who">(helper)</span></h3>
+        <p>Step through each unclear moment. The video pauses where the phrase is said, and the line is shown with the words to explain marked. Type what was meant and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, or skip it if nothing was pointed at. You can also add a moment the app missed.</p>
+      </li>
+      <li>
+        <h3>Listen <span class="who">(student)</span></h3>
+        <p>Press Play. With explanations on, the lecture pauses after each explained line. Switch to “Original” to hear it as recorded. Choose how you get the explanations:</p>
+        <ul>
+          <li><strong>Browser speech:</strong> a voice reads it, then playback carries on.</li>
+          <li><strong>Screen reader:</strong> your screen reader reads it, and no browser voice talks over it. Press Resume (or <kbd>K</kbd>) when you’re ready.</li>
+          <li><strong>Text only:</strong> the explanation stays on screen until you press Resume.</li>
+        </ul>
+        <p class="muted">Shortcuts: <kbd>K</kbd> play, pause or resume. <kbd>J</kbd> and <kbd>L</kbd> go back or forward 5 seconds. <kbd>R</kbd> repeats the last explanation.</p>
+      </li>
+      <li>
+        <h3>Practice <span class="who">(student)</span></h3>
+        <p>With the sample lecture, three equations like the one in the lecture. With your own lecture, one question for each explained moment. Wrong answers say why: “If x were 6, the left side would be 21, not 17.”</p>
+      </li>
+      <li>
+        <h3>Save and share <span class="who">(helper)</span></h3>
+        <p>Download the transcript with explanations, subtitles with explanations, or the project file to open again later.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="detect-h">
+    <h2 id="detect-h">How unclear moments are found</h2>
+    <p class="lead">No AI. Plain word lists, so the same lecture always gives the same moments. The helper can see which rule picked each one.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Finds</th><th scope="col">Does not find</th></tr></thead>
+        <tbody>
+          <tr><td>Phrases</td><td>“over here”, “right there”, “like this”, “this one”, “this side”</td><td></td></tr>
+          <tr><td>Here and there</td><td>“write it <strong>here</strong>”, “it goes <strong>there</strong>.”</td><td>“<strong>there is</strong> a rule”, “there’s”, “there must be”</td></tr>
+          <tr><td>This, that, these, those</td><td>before punctuation (“take <strong>this</strong>,”), a vague noun (“<strong>this term</strong>”), or an action (“<strong>that</strong> cancels”)</td><td>a named thing (“this equation”), joining words (“so that we”), explanations (“this is called”)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="privacy-h">
+    <h2 id="privacy-h">Privacy</h2>
+    <ul>
+      <li>Video and subtitle files are opened in your browser and never leave your device.</li>
+      <li>Automatic captions run in your browser. The speech model is downloaded from Hugging Face, and its code from jsDelivr, the first time only. Those services see your IP address. The sound of your video is never sent anywhere.</li>
+      <li>Your work saves in this browser only. Videos can’t be saved there, so after a reload you choose the video again.</li>
+      <li>YouTube lectures use YouTube’s player from youtube-nocookie.com, so YouTube sees the video and your IP address, as with any embedded video.</li>
+      <li>There are no accounts.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="limits-h">
+    <h2 id="limits-h">Limits</h2>
+    <p class="lead">An honest list.</p>
+    <ul class="limits">
+      <li><strong>Pauses come at the end of a line, not the exact word.</strong><span>That can be a few seconds after the gesture.</span></li>
+      <li><strong>The rules miss things.</strong><span>“It” and “them” are too common to pick up, and “these two” counts as named. Helpers can add moments by hand, and skip ones that were picked by mistake.</span></li>
+      <li><strong>Automatic captions make mistakes,</strong><span>especially with maths symbols, names and noisy rooms. They need a recent Chrome, Edge or Firefox and an internet connection the first time. Without a graphics chip, an hour-long lecture takes about 15 minutes.</span></li>
+      <li><strong>YouTube captions take as long as the video.</strong><span>They need Chrome or Edge on a computer, and only cover the parts that were played. A pasted transcript only has start times, so line ends are estimates.</span></li>
+      <li><strong>Explanations are only as good as the helper.</strong><span>Nothing is written automatically.</span></li>
+      <li><strong>Some YouTube videos can’t be embedded.</strong><span>The app then shows YouTube’s error.</span></li>
+      <li><strong>Browser voices vary.</strong><span>They differ between browsers and devices.</span></li>
+      <li><strong>The sample video hasn’t been recorded yet.</strong><span>Until then the sample plays with subtitles only.</span></li>
+      <li><strong>English only.</strong><span>No accounts, no translation, and no AI-written explanations.</span></li>
+    </ul>
+  </section>
+
+  <a class="cta" href="app.html">Open the app</a>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Runs in your browser, with no account. Your videos and subtitles never leave your device.</p>
+    <p><a href="index.html">Home</a></p>
+  </div>
+</footer>
+</body>
+</html>

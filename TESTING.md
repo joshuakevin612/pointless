@@ -56,6 +56,7 @@ Please don't merge these columns when writing the submission.
 | Live captions, errors: no link (focus to link field), sharing cancelled, shared without sound, Cancel while listening (says "Stopped making captions", focus back to the button, player removed); no horizontal scroll at 320 px with the panel open | Pass |
 | Load form, Whisper first: "Add lecture" with only a WAV file listens and makes the lecture (2 lines word for word, 3 unclear moments, focus to "Current lecture", form re-enabled); with a YouTube link listens while it plays (sharing faked) and makes a YouTube lecture; a subtitle file in the "Already have a subtitle file?" dropdown is used instead of listening; "No video" opens the dropdown and asks for a subtitle file; no file chosen focuses the file field; dropdown arrow shown; no horizontal scroll at 320 px with the dropdown and progress open | Pass |
 | Caption maker at 320 px wide (no horizontal scroll) and in dark theme | Pass |
+| Layout pass (spacing and type scale, reading width, web font): screenshots of all 5 steps and the About page at 1440, 1280 and 320 px, light and dark theme; Atkinson Hyperlegible Next loads in the app; no horizontal scroll at 320 px on all 5 steps; h1 focus ring hugs the title | Pass, after fixing About's main padding (a `.wrap` rule was overriding it) |
 | **Bug found and fixed:** the pause loop used `requestAnimationFrame`, which stops in hidden tabs, so pauses were missed. Now uses a 40 ms timer. | Fixed |
 
 Not yet checked in a browser: Firefox, Safari, a real local video file (only the

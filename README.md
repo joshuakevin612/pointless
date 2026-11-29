@@ -182,7 +182,7 @@ tests/                   node --test unit tests
 
 ## Credits
 
-- Built for AccessED Hacks by [your name or team], with help from Claude (Anthropic) as a
+- Built for AccessED Hacks by Joshua Kevin, with help from Claude (Anthropic) as a
   coding assistant.
 - The app uses web platform APIs (Web Speech API, HTML media, Web Audio, Web
   Workers) and, in YouTube mode, the YouTube IFrame Player API.

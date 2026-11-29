@@ -100,7 +100,7 @@ found it ("Why this was picked").
 | R2 here/there | "write it **here**", "it goes **there**." | "**There is** a rule", "there's", "there must be" |
 | R3 this/that/these/those | before punctuation or end of line ("take **this**,"), a vague noun ("**this term**"), or an action word ("**that** cancels") | a named thing ("this equation"), conjunctions ("so that we", "notice that the"), explanations ("this is called", "that's why") |
 
-Neighbouring matches merge, so "this one over here" becomes one unclear moment. The 97 unit
+Neighbouring matches merge, so "this one over here" becomes one unclear moment. The 110 unit
 tests in [`tests/`](tests) include a table of 44 sentences that pins down exactly
 what is and is not found.
 

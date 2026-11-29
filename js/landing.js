@@ -66,15 +66,22 @@
       .from('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.7, stagger: { each: 0.05, from: 'center' } }, 0.45)
       .from('.hero-name-in', { yPercent: 40, opacity: 0, duration: 0.9 }, 1.3);
 
-    // the logo opens: sound and point out, brackets apart, "not really" in
-    tl.addLabel('open', 2.9)
-      .to('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.45, ease: 'power2.in', stagger: { each: 0.03, from: 'edges' } }, 'open')
-      .to('.dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.35, ease: 'power2.in' }, 'open+=0.3')
-      .to(parenL, { x: () => -spread(), duration: 0.8, ease: 'power3.inOut' }, 'open+=0.45')
-      .to(parenR, { x: () => spread(), duration: 0.8, ease: 'power3.inOut' }, 'open+=0.45')
-      .fromTo(text, { opacity: 0, clipPath: 'inset(0 50% 0 50%)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0%)', duration: 0.8, ease: 'power3.inOut' }, 'open+=0.6')
-      .from('.intro-title .word', { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.08 }, 'open+=1.5')
-      .from('.scroll-cue', { opacity: 0, duration: 0.6 }, 'open+=2.3');
+    // the logo opens quickly: sound and point out, brackets apart, "not really" in
+    tl.addLabel('open', 1.7)
+      .to('.bars path', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.3, ease: 'power2.in', stagger: { each: 0.02, from: 'edges' } }, 'open')
+      .to('.dot', { scale: 0, transformOrigin: '50% 50%', duration: 0.25, ease: 'power2.in' }, 'open+=0.15')
+      .to(parenL, { x: () => -spread(), duration: 0.5, ease: 'power3.inOut' }, 'open+=0.25')
+      .to(parenR, { x: () => spread(), duration: 0.5, ease: 'power3.inOut' }, 'open+=0.25')
+      .fromTo(text, { opacity: 0, clipPath: 'inset(0 50% 0 50%)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0%)', duration: 0.5, ease: 'power3.inOut' }, 'open+=0.3');
+
+    // "not really" holds for 0.8 s, then the logo closes back to its full form and stays
+    tl.addLabel('close', 'open+=1.6')
+      .to(text, { opacity: 0, clipPath: 'inset(0 50% 0 50%)', duration: 0.45, ease: 'power3.inOut' }, 'close')
+      .to([parenL, parenR], { x: 0, duration: 0.6, ease: 'power3.inOut' }, 'close+=0.1')
+      .to('.dot', { scale: 1, duration: 0.4, ease: 'back.out(2.5)' }, 'close+=0.5')
+      .to('.bars path', { scaleY: 1, duration: 0.5, stagger: { each: 0.03, from: 'center' } }, 'close+=0.55')
+      .from('.intro-title .word', { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.08 }, 'close+=0.9')
+      .from('.scroll-cue', { opacity: 0, duration: 0.6 }, 'close+=1.6');
 
     // The scroll scene moves the same brackets, so let the intro finish first.
     const finish = () => { if (tl.progress() < 1) tl.progress(1); };
@@ -120,7 +127,7 @@
       .to('.mark', { y: () => window.innerHeight / 2 - (mark.offsetTop + mark.offsetHeight / 2), duration: 1.4 }, 0.1)
       .to(parenL, { x: () => toLeft(), scale: () => frameScale(), duration: 1.4 }, 0.1)
       .to(parenR, { x: () => toRight(), scale: () => frameScale(), duration: 1.4 }, 0.1)
-      .to('.paren path', { stroke: '#5a5852', duration: 1 }, 0.5);
+      .to('.paren path', { stroke: '#595959', duration: 1 }, 0.5);
 
     // the lecturer speaks, word by word
     tl.to('.sentence .w', { opacity: 1, y: 0, stagger: 0.22, duration: 0.5, ease: 'power3.out' }, 1.5)
@@ -135,7 +142,7 @@
 
     // the brackets' contents open inside the sentence
     tl.to('.q', { scale: 0, duration: 0.3 }, '+=0.6')
-      .to('.paren path', { stroke: '#8a867d', duration: 0.8 }, '<')
+      .to('.paren path', { stroke: '#8a8a8a', duration: 0.8 }, '<')
       .to('.ins', { width: 'auto', duration: 1.3, stagger: 0.6 }, '<0.1')
       .to('.ul', { opacity: 0, duration: 0.5 }, '<')
       .to('.sentence .w:not(.flag)', { opacity: 1, duration: 0.6 }, '<')
@@ -198,7 +205,7 @@
         // pause: the playhead stops on the tick and the clarification appears
         .to('.ro-play', { opacity: 0, y: -14, duration: 0.25, ease: 'power2.out' })
         .to(`.ro-${i + 1}`, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, '<0.1')
-        .to(ticks[i], { scale: 1.8, background: '#f3dfa2', duration: 0.25, ease: 'power2.out' }, '<')
+        .to(ticks[i], { scale: 1.8, background: '#ffffff', duration: 0.25, ease: 'power2.out' }, '<')
         .to({}, { duration: 0.9 }) // hold while it is "spoken"
         .to(`.ro-${i + 1}`, { opacity: 0, y: -14, duration: 0.25, ease: 'power2.in' })
         .to(ticks[i], { scale: 1, duration: 0.25 }, '<')

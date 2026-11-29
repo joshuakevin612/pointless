@@ -1,17 +1,17 @@
 /* Pointless landing page.
-   Charcoal (#282828), with little warm paper-white text: softer on the eyes than pure
-   black and white. One typeface (Atkinson Hyperlegible Next, made by the Braille Institute
-   for low-vision readers). Helper-added words sit on an Ochre Wash, like a highlighter.
+   Pure black and white, with a neutral grey for secondary text. One typeface (Atkinson
+   Hyperlegible Next, made by the Braille Institute for low-vision readers). Helper-added
+   words sit in a white box with black text, like a highlighter.
    Base styles are a plain, readable, top-to-bottom page. Everything under .motion only
    applies when js/landing.js has decided animation is welcome (no reduced motion, and a
    viewport big enough that pinned scenes still fit, so 200%+ zoom gets the plain page). */
 
 :root {
-  --charcoal: #282828;
-  --paper: #f1efe9;     /* 12.8:1 on charcoal */
-  --grey: #bdb8ad;      /* 7.5:1 on charcoal */
-  --line: #45433f;      /* hairlines only, never text */
-  --ochre: #f3dfa2;     /* Ochre Wash: added words, with charcoal text (11.2:1) */
+  --charcoal: #000000;
+  --paper: #ffffff;     /* 21:1 on black */
+  --grey: #b3b3b3;      /* neutral grey, ~10:1 on black */
+  --line: #333333;      /* hairlines only, never text */
+  --ochre: #ffffff;     /* added words: white box with black text (21:1) */
   --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mark-h: clamp(8rem, 26vh, 15rem);
   color-scheme: dark;
@@ -36,6 +36,7 @@ h1, h2, h3, p { margin: 0; }
 .not-really { font-weight: 400; color: var(--grey); white-space: nowrap; }
 .topbar-cta { font-weight: 600; white-space: nowrap; flex: none; padding: 0.45rem 0.9rem; border: 0.0625rem solid var(--grey); border-radius: 999px; text-decoration: none; min-height: 2.75rem; display: inline-flex; align-items: center; }
 .topbar-cta:hover { border-color: var(--paper); }
+@media (max-width: 22rem) { .topbar { gap: 0.5rem; padding-left: 0.75rem; padding-right: 0.75rem; } .topbar-logo { min-width: 0; gap: 0.45rem; } .topbar-cta { padding: 0.45rem 0.75rem; } }
 .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 0.0625rem; background: var(--line); }
 .progress span { display: block; height: 100%; background: var(--paper); transform-origin: left; transform: scaleX(0); }
 
@@ -44,8 +45,8 @@ h1, h2, h3, p { margin: 0; }
 .scene-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 6vh, 4rem); justify-items: center; text-align: center; }
 @media (max-width: 30rem) { :root { --mark-h: 6rem; } }
 
-/* Hero: "Pointless", then the logo's brackets open to hold "not really". The plain page
-   shows the finished state; the motion version starts from the full logo (js/landing.js). */
+/* Hero: the full logo and "Pointless". In the motion version (js/landing.js) the brackets
+   briefly open to hold "not really", then close again; the plain page just shows the logo. */
 /* The logo comes first and the name sits under it. The h1 stays first in the HTML, so screen
    readers still hear the name first. */
 .mark { order: 1; }
@@ -54,7 +55,7 @@ h1, h2, h3, p { margin: 0; }
 .sentence-wrap { order: 4; }
 .hero-name { margin: 0; font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; }
 .mark { display: flex; align-items: center; height: var(--mark-h); }
-.mark .bars { display: none; }
+.mark-text { display: none; } /* the still page shows the full logo; "not really" only appears in the motion intro */
 .mark-text { font-size: calc(var(--mark-h) * 0.26); font-weight: 300; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; padding: 0 0.35em; color: var(--paper); }
 .mark svg { height: 100%; width: auto; overflow: visible; }
 .paren path { fill: none; stroke: var(--paper); stroke-width: 44; stroke-linecap: round; }
@@ -137,7 +138,7 @@ h1, h2, h3, p { margin: 0; }
 .motion .topbar { position: fixed; left: 0; right: 0; }
 .motion .scene-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.2rem, 4.5vh, 2.8rem); padding-top: 4.5rem; }
 .motion .mark { position: relative; z-index: 1; }
-.motion .mark .bars { display: block; }
+.motion .mark-text { display: block; }
 .motion .mark-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 0; }
 .motion .mark-text-in { display: inline-block; opacity: 0; }
 .motion .hero-name-in { display: inline-block; }

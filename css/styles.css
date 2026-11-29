@@ -3,8 +3,8 @@
    printed-paper palette: warm paper (#F1EFE9) and charcoal (#282828) instead of pure white
    and black, with sand panels. The landing page is charcoal; the app is
    paper with charcoal text, so long working sessions read like a printed page.
-   Helper-added words sit on an Ochre Wash (#F3DFA2), like a highlighter pen on paper.
-   Contrast: every text pairing >= 7:1 (charcoal on paper 12.8:1, on ochre 11.2:1).
+   Helper-added words sit on a soft orange (#F5B880), like a highlighter pen on paper.
+   Contrast: every text pairing >= 7:1 (charcoal on paper 12.8:1, on orange 8.5:1).
    Theme: paper by default. "Dark" (and "Follow my device" on a dark device) switches to charcoal.
 
    Rhythm: one spacing scale (--s-*) and one type scale (--t-*). Text is held to a reading
@@ -14,7 +14,7 @@
 :root {
   --charcoal: #282828;
   --paper: #f1efe9;
-  --ochre: #f3dfa2;
+  --ochre: #f5b880;
   --bg: #f1efe9; --surface: #f7f5f2; --text: #282828; --muted: #4a4844; --edge: #d3cfc6;
   --soft: #e7e5dd;            /* quiet sand panels, e.g. the no-lecture card: muted 7.2:1 */
   --tint: #e9e6de;            /* hover fill on quiet buttons */
@@ -22,7 +22,7 @@
   --accent: #282828;          /* primary buttons, links, selected step */
   --accent-hover: #3d3b38;
   --accent-text: #f1efe9;
-  --mark-bg: #f3dfa2;         /* Ochre Wash highlighter */
+  --mark-bg: #f5b880;         /* soft orange highlighter */
   --mark-text: #282828;
   --focus: #282828;
   --focus-halo: #f7f5f2;
